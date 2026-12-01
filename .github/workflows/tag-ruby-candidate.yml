@@ -1,0 +1,35 @@
+name: Verify and tag a merged Ruby SDK candidate
+on:
+  pull_request:
+    branches: [master]
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the merged Ruby candidate PR to verify
+        type: string
+        required: true
+permissions: {}
+concurrency:
+  group: ruby-sdk-signed-tag
+  cancel-in-progress: false
+jobs:
+  release:
+    if: >-
+      github.repository == 'plaid/plaid-ruby' && github.ref == 'refs/heads/master' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (vars.SDK_SIGNED_TAGS_ENABLED == 'true' && github.event.pull_request.merged &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        startsWith(github.event.pull_request.head.ref, 'sdk-candidate/ruby/')))
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+      actions: read
+      attestations: read
+    uses: plaid/plaid-openapi/.github/workflows/tag-sdk-candidate.yml@f4aecef00ec3383dc997cf25e7ec762cef7f642b
+    with:
+      language: ruby
+      controls_commit: f4aecef00ec3383dc997cf25e7ec762cef7f642b
+      pr: ${{ inputs.pr || format('{0}', github.event.pull_request.number) }}
+      publish: ${{ github.event_name == 'pull_request' }}
