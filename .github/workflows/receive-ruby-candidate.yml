@@ -24,13 +24,15 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
+      attestations: read
     outputs:
       run: ${{ steps.candidate.outputs.run-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: plaid/plaid-openapi/pipeline/candidates/receive@f4aecef00ec3383dc997cf25e7ec762cef7f642b
+      - uses: plaid/plaid-openapi/pipeline/candidates/receive@6213f0f9d1f24502ab9d8dc099519e25a0487227
         id: candidate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,6 +50,8 @@ jobs:
     environment: sdk-candidate-pr
     permissions:
       contents: read
+      actions: read
+      attestations: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -61,7 +65,7 @@ jobs:
           repositories: plaid-ruby
           permission-contents: write
           permission-pull-requests: write
-      - uses: plaid/plaid-openapi/pipeline/candidates/receive@f4aecef00ec3383dc997cf25e7ec762cef7f642b
+      - uses: plaid/plaid-openapi/pipeline/candidates/receive@6213f0f9d1f24502ab9d8dc099519e25a0487227
         env:
           GH_TOKEN: ${{ github.token }}
           APP_TOKEN: ${{ steps.app.outputs.token }}
