@@ -9,6 +9,10 @@ on:
         description: Number of the merged Ruby candidate PR to verify
         type: string
         required: true
+      publish:
+        description: Sign the verified tag using the enabled publisher
+        type: boolean
+        default: false
 permissions: {}
 concurrency:
   group: ruby-sdk-signed-tag
@@ -25,15 +29,14 @@ jobs:
       contents: read
       pull-requests: read
       statuses: read
-      actions: read
       attestations: read
-    uses: plaid/plaid-openapi/.github/workflows/tag-sdk-candidate.yml@6213f0f9d1f24502ab9d8dc099519e25a0487227
+    uses: plaid/plaid-openapi/.github/workflows/tag-sdk-candidate.yml@61ff9c5dbc714a84ebec3e5f7766b4e0277e6033
     secrets:
       SDK_CIRCLECI_READ_TOKEN: ${{ secrets.SDK_CIRCLECI_READ_TOKEN }}
       SDK_RELEASE_APP_PRIVATE_KEY: ${{ secrets.SDK_RELEASE_APP_PRIVATE_KEY }}
       SDK_SIGNING_PRIVATE_KEY: ${{ secrets.SDK_SIGNING_PRIVATE_KEY }}
     with:
       language: ruby
-      controls_commit: 6213f0f9d1f24502ab9d8dc099519e25a0487227
+      controls_commit: 61ff9c5dbc714a84ebec3e5f7766b4e0277e6033
       pr: ${{ inputs.pr || format('{0}', github.event.pull_request.number) }}
-      publish: ${{ github.event_name == 'pull_request' }}
+      publish: ${{ github.event_name == 'pull_request' || inputs.publish }}
