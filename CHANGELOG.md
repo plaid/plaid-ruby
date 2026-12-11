@@ -1,5 +1,8 @@
 See full changelog for the OpenAPI schema (OAS) [here](https://github.com/plaid/plaid-openapi/blob/master/CHANGELOG.md).
 
+# 54.2.0
+- Update both clients to [OpenAPI 2020-09-14_1.822.3](https://github.com/plaid/plaid-openapi/blob/2da9016c964c788e25c3ca8e0e5e5dbe9b7f5679/CHANGELOG.md).
+
 # 54.1.0
 - Update both clients to [OpenAPI 2020-09-14_1.822.3](https://github.com/plaid/plaid-openapi/blob/b04e99d672239e456bd27a8a69a3279c4c4677a7/CHANGELOG.md).
 

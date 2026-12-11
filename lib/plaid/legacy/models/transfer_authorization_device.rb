@@ -17,7 +17,7 @@ require 'date'
 require 'time'
 
 module Plaid::Legacy
-  # Information about the device being used to initiate the authorization. These fields are not currently incorporated into the risk check.
+  # Information about the device being used to initiate the authorization. Plaid sends these fields to its risk evaluation for the authorization, including guarantee decisions.
   class TransferAuthorizationDevice
     # The IP address of the device being used to initiate the authorization.
     attr_accessor :ip_address
