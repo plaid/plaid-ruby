@@ -13,7 +13,7 @@ module Plaid
     # @return [void]
     def initialize(base_url: nil, secret: ENV.fetch("PLAID_SECRET", nil), client_id: ENV.fetch("PLAID_CLIENT_ID", nil), version: ENV.fetch("PLAID_VERSION", "2020-09-14"), max_retries: 0, timeout: 60, http_client: nil)
       headers = {
-        "User-Agent" => "Plaid Ruby v54.0.0",
+        "User-Agent" => "Plaid Ruby v54.1.0",
         "X-Fern-Language" => "Ruby",
         "PLAID-SECRET" => secret.to_s,
         "Plaid-Version" => version.to_s
