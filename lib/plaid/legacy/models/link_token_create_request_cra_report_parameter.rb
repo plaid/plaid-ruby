@@ -26,7 +26,7 @@ module Plaid::Legacy
     # Client-generated identifier, which can be used by lenders to track loan applications.
     attr_accessor :client_report_id
 
-    # The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested.
+    # The number of days of history to include in Plaid Check products. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Required when `consumer_report_permissible_purpose` is set, unless the only Plaid Check product is `cra_network_insights` or the Link token is for update mode.
     attr_accessor :days_requested
 
     # The minimum number of days of data required for the report to be successfully generated.

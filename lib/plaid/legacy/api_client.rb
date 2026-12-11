@@ -44,7 +44,7 @@ module Plaid::Legacy
     # @option config [Configuration] Configuration for initializing the object, default to Configuration.default
     def initialize(config = Configuration.default)
       @config = config
-      @user_agent = "Plaid Ruby v54.1.0 (Legacy)"
+      @user_agent = "Plaid Ruby v54.2.0 (Legacy)"
       @default_headers = {
         'Content-Type' => 'application/json',
         'User-Agent' => @user_agent,

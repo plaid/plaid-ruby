@@ -17,9 +17,9 @@ require 'date'
 require 'time'
 
 module Plaid::Legacy
-  # Configuration parameters for EU flows
+  # Deprecated. Configured Modular Link, which is no longer supported.
   class LinkTokenEUConfig
-    # If `true`, open Link without an initial UI. Defaults to `false`.
+    # Deprecated. Opened Link in Modular Link mode, without an initial UI. Modular Link is no longer supported.
     attr_accessor :headless
 
     # Attribute mapping from ruby-style variable name to JSON key.

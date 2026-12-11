@@ -17,7 +17,7 @@ require 'date'
 require 'time'
 
 module Plaid::Legacy
-  # Typed attributes of the end user that Plaid models directly in transfer authorization decisioning. Use `custom_attributes` for any other risk-relevant context. 
+  # Typed attributes of the end user that Plaid uses when evaluating a guarantee request. Use `custom_attributes` for any other risk-relevant context. 
   class TransferAuthorizationUserAttributes
     # The date and time the end user created their account on your platform, in ISO 8601 format (`YYYY-MM-DDTHH:mm:ssZ`). This is the user's account with you, not a Plaid `account_id`.
     attr_accessor :account_created_time
