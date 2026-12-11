@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@b3aaceaef7e0ee231b499e7b5f49c03fc1d32199
+        with:
+          ruby-version: '3.3'
+          bundler-cache: false
+      - name: Install dependencies
+        run: bundle install
+      - name: Run offline tests
+        run: bundle exec rake test
+      - name: Load plaid and plaid/legacy
+        run: |
+          bundle exec ruby -Ilib -e 'require "plaid"; Plaid::PlaidApi'
+          bundle exec ruby -Ilib -e 'require "plaid/legacy"; Plaid::Legacy::PlaidApi'
