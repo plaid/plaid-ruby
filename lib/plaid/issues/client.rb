@@ -110,7 +110,59 @@ module Plaid
         end
       end
 
-      # Match a Plaid identifier to institution issues that affect it.
+      # Retrieve a customer-visible institution incident by its public identifier. Returns `INVALID_REQUEST` with error
+      # code `NOT_FOUND` if the incident does not exist or is not customer-visible.
+      #
+      # @param request_options [Hash]
+      # @param params [Plaid::Issues::Types::BetaIncidentsV1GetRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @example
+      #   client.issues.get_incidents_v1(incident_id: "incident_id")
+      #
+      # @return [Plaid::Types::BetaIncidentsV1GetResponse]
+      def get_incidents_v1(request_options: {}, **params)
+        params = Plaid::Internal::Types::Utils.normalize_keys(params)
+        request = Plaid::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "beta/incidents/v1/get",
+          body: Plaid::Issues::Types::BetaIncidentsV1GetRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Plaid::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          begin
+            (response.body.to_s.empty? ? nil : Plaid::Types::BetaIncidentsV1GetResponse.load(response.body))
+          rescue ::JSON::ParserError
+            raise Plaid::Errors::ResponseError.new(response.body, code: code, headers: response.to_hash)
+          end
+        else
+          error_class = Plaid::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Plaid::Types::PlaidError,
+            401 => Plaid::Types::PlaidError,
+            429 => Plaid::Types::PlaidError,
+            500 => Plaid::Types::PlaidError,
+            (400..499) => Plaid::Types::PlaidError,
+            (500..599) => Plaid::Types::PlaidError
+          }
+          error_body = Plaid::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Match a Plaid identifier to institution issues, incidents, announcements, and planned maintenance that affect
+      # it.
       #
       # @param request_options [Hash]
       # @param params [Plaid::Issues::Types::BetaIssuesV1MatchRequest]

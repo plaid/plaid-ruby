@@ -23,6 +23,7 @@ module Plaid
       US_TEL = "US_TEL"
       AU_CON = "AU_CON"
       UK_HMC = "UK_HMC"
+      ADVERSE_MEDIA = "ADVERSE_MEDIA"
     end
   end
 end

@@ -4,7 +4,9 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # Used to configure Sandbox test data for the Liabilities product
+    # Used to configure Sandbox test data for the Liabilities product. Without this object, Sandbox generates liability
+    # details for credit accounts and student loans. A `credit` or `student` liability on any other account type is
+    # ignored.
     class LiabilityOverride < Internal::Types::Model
       field :type, -> { String }, optional: false, nullable: false
 

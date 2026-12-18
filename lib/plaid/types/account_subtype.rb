@@ -16,6 +16,7 @@ module Plaid
       AUTO = "auto"
       BROKERAGE = "brokerage"
       BUSINESS = "business"
+      BUY_NOW_PAY_LATER = "buy now pay later"
       CASH_ISA = "cash isa"
       CASH_MANAGEMENT = "cash management"
       CD = "cd"

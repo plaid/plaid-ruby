@@ -4,7 +4,10 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # Business information provided in the verification request
+    # Business information provided in the verification request. Provide the business name and a complete US address,
+    # including a valid state or region and five-digit ZIP code. Also provide any of `tin`, `email_address`,
+    # `phone_number`, and `website` that the template marks as required. If a required field is missing, the request
+    # returns HTTP 400.
     class BusinessVerificationCreateRequestBusiness < Internal::Types::Model
       field :name, -> { String }, optional: false, nullable: false
 

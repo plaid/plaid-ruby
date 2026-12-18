@@ -10,6 +10,7 @@ module Plaid
       REJECTED = "rejected"
       PENDING_REVIEW = "pending_review"
       CLEARED = "cleared"
+      PROCESSING = "processing"
     end
   end
 end

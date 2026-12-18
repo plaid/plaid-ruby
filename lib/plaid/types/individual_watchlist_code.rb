@@ -32,6 +32,7 @@ module Plaid
       TR_FOR = "TR_FOR"
       TR_WMD = "TR_WMD"
       TR_CMB = "TR_CMB"
+      ADVERSE_MEDIA = "ADVERSE_MEDIA"
     end
   end
 end

@@ -8,7 +8,8 @@ module Plaid
     # configured with `cra_report_parameter`, whether every requested product was generated, only some were, or none
     # were. `successful_products` and `failed_products` indicate which products were generated, and `error_code` is
     # populated when every product failed. Call `/cra/report/get` for the generated products and for error details on
-    # failed products.
+    # failed products. If every product you request failed, `/cra/report/get` returns a `PRODUCT_GENERATION_FAILED`
+    # error instead.
     class CraReportReadyWebhook < Internal::Types::Model
       field :webhook_type, -> { String }, optional: false, nullable: false
 

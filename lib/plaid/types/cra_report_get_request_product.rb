@@ -34,6 +34,8 @@ module Plaid
       member -> { Plaid::Types::CraPrismProduct }, key: "CRA_PRISM"
 
       member -> { Plaid::Types::CraUltraFicoProduct }, key: "CRA_ULTRAFICO"
+
+      member -> { Plaid::Types::CraHomeLendingInsightsProduct }, key: "CRA_HOME_LENDING_INSIGHTS"
     end
   end
 end

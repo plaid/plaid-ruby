@@ -5,7 +5,7 @@ module Plaid
     module Account
       module Types
         class UserAccountSessionGetRequest < Internal::Types::Model
-          field :public_token, -> { String }, optional: false, nullable: false
+          field :public_token, -> { String }, optional: true, nullable: false
         end
       end
     end

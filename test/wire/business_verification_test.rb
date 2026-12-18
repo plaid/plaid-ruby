@@ -36,6 +36,7 @@ class BusinessVerificationWireTest < WireMockTestCase
     verify_response_numbers(
       actual: result,
       expected: {
+        "/template/version" => 2,
         "/business_verification/score" => 95,
         "/business_verification/address/validation/standardized_address/lat" => 34.09031,
         "/business_verification/address/validation/standardized_address/lon" => -118.40606,
@@ -49,8 +50,10 @@ class BusinessVerificationWireTest < WireMockTestCase
         "/business_verification/business_details/registrations/0/address/lon" => -118.40606,
         "/business_verification/business_details/registrations/0/registered_agent/address/lat" => 34.08031,
         "/business_verification/business_details/registrations/0/registered_agent/address/lon" => -118.41606,
-        "/risk_check/score" => 84,
-        "/digital_presence_check/score" => 85
+        "/business_verification/business_details/website_analysis/score" => 85,
+        "/business_verification/business_details/website_analysis/reviews/0/rating" => 4.5,
+        "/business_verification/business_details/website_analysis/reviews/0/review_count" => 128,
+        "/risk_check/score" => 84
       }
     )
   end
@@ -208,7 +211,8 @@ class BusinessVerificationWireTest < WireMockTestCase
   def test_business_verification_create_with_wiremock
     test_id = "business_verification.create.0"
 
-    @client.business_verification.create(
+    result = @client.business_verification.create(
+      template_id: "busvtmp_4FrXJvfQU3zGUR",
       client_user_id: "your-db-id-3b24110",
       business: {
         name: "Acme Corporation",
@@ -232,6 +236,19 @@ class BusinessVerificationWireTest < WireMockTestCase
       query_params: nil,
       expected: 1
     )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/template/version" => 2,
+        "/business_verification/business_details/addresses/0/lat" => 40.65,
+        "/business_verification/business_details/addresses/0/lon" => -86.25,
+        "/business_verification/business_details/registrations/0/address/lat" => 40.65,
+        "/business_verification/business_details/registrations/0/address/lon" => -86.25,
+        "/business_verification/business_details/registrations/0/registered_agent/address/lat" => 40.65,
+        "/business_verification/business_details/registrations/0/registered_agent/address/lon" => -86.25
+      }
+    )
   end
 
   def test_business_verification_create_throws_bad_request_error_with_wiremock
@@ -239,6 +256,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",
@@ -272,6 +290,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::UnauthorizedError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",
@@ -305,6 +324,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",
@@ -338,6 +358,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::ServerError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",
@@ -371,6 +392,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",
@@ -404,6 +426,7 @@ class BusinessVerificationWireTest < WireMockTestCase
 
     error = assert_raises(Plaid::Errors::ServerError) do
       @client.business_verification.create(
+        template_id: "x",
         client_user_id: "client_user_id",
         business: {
           name: "name",

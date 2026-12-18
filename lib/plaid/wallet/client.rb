@@ -355,6 +355,120 @@ module Plaid
           end
         end
       end
+
+      # Check whether the name you have for a payee matches the account holder name at the payee's bank, before you send
+      # a payout. Provide the payee's name and either UK account details (account number and sort code) or an IBAN.
+      # Plaid runs the check that applies to the account: Confirmation of Payee for UK accounts and Verification of
+      # Payee for IBANs.
+      #
+      # The check does not create a payout or move any funds. To use the result for a later payout, pass the returned
+      # `payee_verification_id` to `/wallet/transaction/execute`.
+      #
+      # @param request_options [Hash]
+      # @param params [Plaid::Wallet::Types::WalletPayeeVerificationCreateRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @example
+      #   client.wallet.create_payee_verification(
+      #     idempotency_key: "idempotency_key",
+      #     wallet_id: "wallet_id",
+      #     counterparty: {
+      #       name: "name",
+      #       numbers: {}
+      #     }
+      #   )
+      #
+      # @return [Plaid::Types::WalletPayeeVerificationCreateResponse]
+      def create_payee_verification(request_options: {}, **params)
+        params = Plaid::Internal::Types::Utils.normalize_keys(params)
+        request = Plaid::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "wallet/payee/verification/create",
+          body: Plaid::Wallet::Types::WalletPayeeVerificationCreateRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Plaid::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          begin
+            (response.body.to_s.empty? ? nil : Plaid::Types::WalletPayeeVerificationCreateResponse.load(response.body))
+          rescue ::JSON::ParserError
+            raise Plaid::Errors::ResponseError.new(response.body, code: code, headers: response.to_hash)
+          end
+        else
+          error_class = Plaid::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Plaid::Types::PlaidError,
+            401 => Plaid::Types::PlaidError,
+            429 => Plaid::Types::PlaidError,
+            500 => Plaid::Types::PlaidError,
+            (400..499) => Plaid::Types::PlaidError,
+            (500..599) => Plaid::Types::PlaidError
+          }
+          error_body = Plaid::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
+
+      # Fetch a payee verification that was created with `/wallet/payee/verification/create`. This returns the stored
+      # check and does not run a new one.
+      #
+      # @param request_options [Hash]
+      # @param params [Plaid::Wallet::Types::WalletPayeeVerificationGetRequest]
+      # @option request_options [String] :base_url
+      # @option request_options [Hash{String => Object}] :additional_headers
+      # @option request_options [Hash{String => Object}] :additional_query_parameters
+      # @option request_options [Hash{String => Object}] :additional_body_parameters
+      # @option request_options [Integer] :timeout_in_seconds
+      #
+      # @example
+      #   client.wallet.get_payee_verification(payee_verification_id: "payee_verification_id")
+      #
+      # @return [Plaid::Types::WalletPayeeVerificationGetResponse]
+      def get_payee_verification(request_options: {}, **params)
+        params = Plaid::Internal::Types::Utils.normalize_keys(params)
+        request = Plaid::Internal::JSON::Request.new(
+          base_url: request_options[:base_url],
+          method: "POST",
+          path: "wallet/payee/verification/get",
+          body: Plaid::Wallet::Types::WalletPayeeVerificationGetRequest.new(params).to_h,
+          request_options: request_options
+        )
+        begin
+          response = @client.send(request)
+        rescue Net::HTTPRequestTimeout
+          raise Plaid::Errors::TimeoutError
+        end
+        code = response.code.to_i
+        if code.between?(200, 299)
+          begin
+            (response.body.to_s.empty? ? nil : Plaid::Types::WalletPayeeVerificationGetResponse.load(response.body))
+          rescue ::JSON::ParserError
+            raise Plaid::Errors::ResponseError.new(response.body, code: code, headers: response.to_hash)
+          end
+        else
+          error_class = Plaid::Errors::ResponseError.subclass_for_code(code)
+          error_types = {
+            400 => Plaid::Types::PlaidError,
+            401 => Plaid::Types::PlaidError,
+            429 => Plaid::Types::PlaidError,
+            500 => Plaid::Types::PlaidError,
+            (400..499) => Plaid::Types::PlaidError,
+            (500..599) => Plaid::Types::PlaidError
+          }
+          error_body = Plaid::Errors::ResponseError.load_error_body(code, response.body, error_types)
+          raise error_class.new(response.body, code: code, body: error_body, headers: response.to_hash)
+        end
+      end
     end
   end
 end

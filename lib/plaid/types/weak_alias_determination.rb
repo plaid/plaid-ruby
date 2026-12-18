@@ -9,7 +9,7 @@ module Plaid
 
       NONE = "none"
       SOURCE = "source"
-      PLAID = "plaid"
+      COGNITO = "cognito"
     end
   end
 end

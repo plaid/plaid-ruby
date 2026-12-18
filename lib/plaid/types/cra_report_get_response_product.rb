@@ -33,6 +33,8 @@ module Plaid
       member -> { Plaid::Types::CraReportGetPrismResponseProduct }, key: "CRA_PRISM"
 
       member -> { Plaid::Types::CraReportGetUltraFicoResponseProduct }, key: "CRA_ULTRAFICO"
+
+      member -> { Plaid::Types::CraReportGetHomeLendingInsightsResponseProduct }, key: "CRA_HOME_LENDING_INSIGHTS"
     end
   end
 end

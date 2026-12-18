@@ -13,6 +13,8 @@ module Plaid
       field :variant, -> { String }, optional: false, nullable: false
 
       field :error_reason, -> { String }, optional: false, nullable: true
+
+      field :error_code, -> { String }, optional: false, nullable: true
     end
   end
 end

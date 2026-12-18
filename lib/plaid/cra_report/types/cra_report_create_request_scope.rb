@@ -10,6 +10,7 @@ module Plaid
 
         PLAID_NETWORK = "PLAID_NETWORK"
         CLIENT_USER = "CLIENT_USER"
+        ON_US = "ON_US"
       end
     end
   end

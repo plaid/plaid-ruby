@@ -28,7 +28,7 @@ module Plaid
         # @option request_options [Integer] :timeout_in_seconds
         #
         # @example
-        #   client.user.account.get_session(public_token: "public_token")
+        #   client.user.account.get_session
         #
         # @return [Plaid::Types::UserAccountSessionGetResponse]
         def get_session(request_options: {}, **params)

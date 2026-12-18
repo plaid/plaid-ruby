@@ -4,7 +4,7 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # How the submitted TIN matched IRS records.
+    # How the submitted business name and Taxpayer Identification Number (TIN) matched IRS records.
     class BusinessTinMatch < Internal::Types::Model
       field :summary, -> { Plaid::Types::MatchSummaryCode }, optional: false, nullable: false
 

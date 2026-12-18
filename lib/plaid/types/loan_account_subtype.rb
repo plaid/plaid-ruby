@@ -9,6 +9,7 @@ module Plaid
 
       AUTO = "auto"
       BUSINESS = "business"
+      BUY_NOW_PAY_LATER = "buy now pay later"
       COMMERCIAL = "commercial"
       COMMERCIAL_LINE_OF_CREDIT = "commercial line of credit"
       CONSTRUCTION = "construction"

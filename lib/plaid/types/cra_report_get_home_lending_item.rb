@@ -4,8 +4,8 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # An Item used to generate `cra_home_lending`, with each account's owners, identity match scores, and primary
-    # account prediction.
+    # An Item used to generate `cra_home_lending_insights`, with each account's owners, identity match scores, and
+    # primary account prediction.
     class CraReportGetHomeLendingItem < Internal::Types::Model
       field :institution_id, -> { String }, optional: false, nullable: false
 

@@ -19,6 +19,8 @@ module Plaid
       field :income_metrics, -> { Plaid::Types::CraIncomeMetrics }, optional: false, nullable: false
 
       field :transactions, -> { Internal::Types::Array[Plaid::Types::CraIncomeTransaction] }, optional: false, nullable: false
+
+      field :transaction_count, -> { Integer }, optional: false, nullable: false
     end
   end
 end

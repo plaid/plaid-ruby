@@ -17,6 +17,8 @@ module Plaid
         field :reference, -> { String }, optional: false, nullable: false
 
         field :originating_fund_source, -> { Plaid::Types::OriginatingFundSource }, optional: true, nullable: true
+
+        field :payee_verification_id, -> { String }, optional: true, nullable: false
       end
     end
   end

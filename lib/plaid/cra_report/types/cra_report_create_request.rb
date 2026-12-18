@@ -12,7 +12,7 @@ module Plaid
 
         field :decision_stage, -> { Plaid::Types::CraReportDecisionStage }, optional: false, nullable: false
 
-        field :consumer_report_permissible_purpose, -> { Plaid::CraReport::Types::CraReportCreateRequestConsumerReportPermissiblePurpose }, optional: false, nullable: false
+        field :consumer_report_permissible_purpose, -> { Plaid::CraReport::Types::CraReportCreateRequestConsumerReportPermissiblePurpose }, optional: true, nullable: false
 
         field :client_report_id, -> { String }, optional: true, nullable: true
 

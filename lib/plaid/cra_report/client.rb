@@ -30,8 +30,7 @@ module Plaid
       #     user_id: "user_id",
       #     products: [],
       #     scope: "PLAID_NETWORK",
-      #     decision_stage: "PREQUALIFICATION",
-      #     consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT"
+      #     decision_stage: "PREQUALIFICATION"
       #   )
       #
       # @return [Plaid::Types::CraReportCreateResponse]
@@ -85,8 +84,7 @@ module Plaid
       #   client.cra_report.get(
       #     user_id: "user_id",
       #     products: [],
-      #     decision_stage: "PREQUALIFICATION",
-      #     consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT"
+      #     decision_stage: "PREQUALIFICATION"
       #   )
       #
       # @return [Plaid::Types::CraReportGetResponse]

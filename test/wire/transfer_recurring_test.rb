@@ -257,7 +257,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,
@@ -307,7 +307,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,
@@ -357,7 +357,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,
@@ -407,7 +407,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,
@@ -457,7 +457,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,
@@ -507,7 +507,7 @@ class TransferRecurringWireTest < WireMockTestCase
         type: "debit",
         network: "ach",
         amount: "amount",
-        description: "description",
+        description: "x",
         schedule: {
           interval_unit: "week",
           interval_count: 1,

@@ -9,7 +9,9 @@ module Plaid
 
           field :webhook, -> { String }, optional: true, nullable: false
 
-          field :products, -> { Internal::Types::Array[Plaid::Types::CraSubscriptionProductConfig] }, optional: true, nullable: false
+          field :products, -> { Internal::Types::Array[Plaid::Types::CraReportProduct] }, optional: true, nullable: false
+
+          field :days_requested, -> { Integer }, optional: true, nullable: true
 
           field :reset_fields, -> { Internal::Types::Array[Plaid::Types::CraServicingSubscriptionUpdateRequestResettableField] }, optional: true, nullable: true
         end

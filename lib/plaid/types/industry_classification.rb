@@ -4,8 +4,8 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # A predicted NAICS industry classification. Null when classification was not requested or no prediction is
-    # available.
+    # A predicted NAICS industry classification, with related MCC and SIC codes describing the business's activities.
+    # `null` when classification was not requested or no prediction is available.
     class IndustryClassification < Internal::Types::Model
       field :code, -> { String }, optional: false, nullable: false
 

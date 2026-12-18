@@ -92,6 +92,8 @@ module Plaid
 
         field :financekit_supported, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
+        field :native_passkey_supported, -> { Internal::Types::Boolean }, optional: true, nullable: true
+
         field :enable_multi_item_link, -> { Internal::Types::Boolean }, optional: true, nullable: false
 
         field :user_token, -> { String }, optional: true, nullable: false
