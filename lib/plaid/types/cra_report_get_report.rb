@@ -16,7 +16,7 @@ module Plaid
 
       field :decision_stage, -> { Plaid::Types::CraReportDecisionStage }, optional: false, nullable: false
 
-      field :consumer_report_permissible_purpose, -> { Plaid::Types::CraReportGetReportConsumerReportPermissiblePurpose }, optional: false, nullable: false
+      field :consumer_report_permissible_purpose, -> { Plaid::Types::CraReportGetReportConsumerReportPermissiblePurpose }, optional: true, nullable: false
 
       field :products, -> { Internal::Types::Array[Plaid::Types::CraReportGetResponseProduct] }, optional: false, nullable: false
     end

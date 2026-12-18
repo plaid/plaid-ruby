@@ -11,9 +11,9 @@ module Plaid
     # categories. If you are migrating to personal finance categories from the legacy categories, also refer to the
     # [migration guide](https://plaid.com/docs/transactions/pfc-migration/).
     class PersonalFinanceCategory < Internal::Types::Model
-      field :primary, -> { String }, optional: false, nullable: false
+      field :primary, -> { String }, optional: false, nullable: true
 
-      field :detailed, -> { String }, optional: false, nullable: false
+      field :detailed, -> { String }, optional: false, nullable: true
 
       field :confidence_level, -> { String }, optional: true, nullable: true
 

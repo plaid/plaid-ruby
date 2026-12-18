@@ -13,6 +13,8 @@ module Plaid
       field :credit, -> { Internal::Types::Array[Plaid::Types::AccountSubtype] }, optional: true, nullable: false
 
       field :investment, -> { Internal::Types::Array[Plaid::Types::AccountSubtype] }, optional: true, nullable: false
+
+      field :other, -> { Internal::Types::Array[Plaid::Types::AccountSubtype] }, optional: true, nullable: false
     end
   end
 end

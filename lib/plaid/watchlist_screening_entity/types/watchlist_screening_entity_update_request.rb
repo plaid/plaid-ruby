@@ -10,7 +10,7 @@ module Plaid
 
         field :assignee, -> { String }, optional: true, nullable: false
 
-        field :status, -> { Plaid::Types::WatchlistScreeningStatus }, optional: true, nullable: false
+        field :status, -> { Plaid::Types::UpdateWatchlistScreeningStatus }, optional: true, nullable: false
 
         field :client_user_id, -> { String }, optional: true, nullable: false
 

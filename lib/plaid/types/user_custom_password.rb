@@ -23,6 +23,8 @@ module Plaid
       field :recaptcha, -> { String }, optional: true, nullable: false
 
       field :force_error, -> { String }, optional: true, nullable: false
+
+      field :force_product_error, -> { Plaid::Types::SandboxForceProductError }, optional: true, nullable: false
     end
   end
 end

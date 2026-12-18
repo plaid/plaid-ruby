@@ -10,6 +10,7 @@ module Plaid
       ACTIVE = "active"
       SUCCESS = "success"
       FAILED = "failed"
+      PENDING_REVIEW = "pending_review"
     end
   end
 end

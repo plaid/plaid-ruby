@@ -10,9 +10,9 @@ module Plaid
 
         field :scope, -> { Plaid::Types::CraReportScope }, optional: true, nullable: false
 
-        field :decision_stage, -> { Plaid::Types::CraReportDecisionStage }, optional: false, nullable: false
+        field :decision_stage, -> { Plaid::CraReport::Types::CraReportGetRequestDecisionStage }, optional: false, nullable: false
 
-        field :consumer_report_permissible_purpose, -> { Plaid::CraReport::Types::CraReportGetRequestConsumerReportPermissiblePurpose }, optional: false, nullable: false
+        field :consumer_report_permissible_purpose, -> { Plaid::CraReport::Types::CraReportGetRequestConsumerReportPermissiblePurpose }, optional: true, nullable: false
 
         field :report_id, -> { String }, optional: true, nullable: false
       end

@@ -99,6 +99,8 @@ module Plaid
         ANCHORAGE = "anchorage"
         AFFINA = "affina"
         WHOP = "whop"
+        COINBASE = "coinbase"
+        UPWARD = "upward"
       end
     end
   end

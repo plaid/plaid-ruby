@@ -21,6 +21,8 @@ module Plaid
 
       field :include_identity_match, -> { Internal::Types::Boolean }, optional: true, nullable: true
 
+      field :is_embedded_cra_consent, -> { Internal::Types::Boolean }, optional: true, nullable: true
+
       field :products, -> { Internal::Types::Array[Plaid::Types::CraReportProduct] }, optional: true, nullable: false
     end
   end

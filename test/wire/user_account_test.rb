@@ -16,14 +16,11 @@ class UserAccountWireTest < WireMockTestCase
   def test_user_account_get_session_with_wiremock
     test_id = "user.account.get_session.0"
 
-    result = @client.user.account.get_session(
-      public_token: "public_token",
-      request_options: {
-        additional_headers: {
-          "X-Test-Id" => "user.account.get_session.0"
-        }
+    result = @client.user.account.get_session(request_options: {
+      additional_headers: {
+        "X-Test-Id" => "user.account.get_session.0"
       }
-    )
+    })
 
     verify_request_count(
       test_id: test_id,
@@ -69,14 +66,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.1"
 
     error = assert_raises(Plaid::Errors::ClientError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.1"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.1"
         }
-      )
+      })
     end
 
     assert_equal 400, error.code
@@ -94,14 +88,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.2"
 
     error = assert_raises(Plaid::Errors::UnauthorizedError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.2"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.2"
         }
-      )
+      })
     end
 
     assert_equal 401, error.code
@@ -119,14 +110,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.3"
 
     error = assert_raises(Plaid::Errors::ClientError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.3"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.3"
         }
-      )
+      })
     end
 
     assert_equal 429, error.code
@@ -144,14 +132,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.4"
 
     error = assert_raises(Plaid::Errors::ServerError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.4"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.4"
         }
-      )
+      })
     end
 
     assert_equal 500, error.code
@@ -169,14 +154,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.5"
 
     error = assert_raises(Plaid::Errors::ClientError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.5"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.5"
         }
-      )
+      })
     end
 
     assert_equal 400, error.code
@@ -194,14 +176,11 @@ class UserAccountWireTest < WireMockTestCase
     test_id = "user.account.get_session.6"
 
     error = assert_raises(Plaid::Errors::ServerError) do
-      @client.user.account.get_session(
-        public_token: "public_token",
-        request_options: {
-          additional_headers: {
-            "X-Test-Id" => "user.account.get_session.6"
-          }
+      @client.user.account.get_session(request_options: {
+        additional_headers: {
+          "X-Test-Id" => "user.account.get_session.6"
         }
-      )
+      })
     end
 
     assert_equal 500, error.code

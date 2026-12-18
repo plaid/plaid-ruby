@@ -5,8 +5,9 @@ require_relative "../../plaid"
 module Plaid
   module Types
     # The business the data provider matched, and the records it holds for it. When there is no business search result,
-    # for example when only industry classification ran, every scalar is `null` and every list is empty.
-    # `incorporation_date` is the date the business was incorporated, or `null` when not available.
+    # for example when only industry classification or website analysis ran, every scalar is `null` and every list is
+    # empty, while `industry` and `website_analysis` still report their results. `incorporation_date` is the date the
+    # business was incorporated, or `null` when not available.
     class BusinessDetails < Internal::Types::Model
       field :name, -> { String }, optional: false, nullable: true
 
@@ -33,6 +34,8 @@ module Plaid
       field :industry, -> { Plaid::Types::BusinessIndustry }, optional: false, nullable: false
 
       field :sec_registrations, -> { Internal::Types::Array[Plaid::Types::BusinessSecRegistration] }, optional: false, nullable: false
+
+      field :website_analysis, -> { Plaid::Types::BusinessDetailsWebsiteAnalysis }, optional: false, nullable: true
     end
   end
 end

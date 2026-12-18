@@ -24,7 +24,7 @@ module Plaid
 
       field :payment_channel, -> { Plaid::Types::TransactionPaymentChannel }, optional: false, nullable: false
 
-      field :personal_finance_category, -> { Plaid::Types::PersonalFinanceCategory }, optional: true, nullable: true
+      field :personal_finance_category, -> { Plaid::Types::PersonalFinanceCategory }, optional: false, nullable: true
 
       field :business_finance_category, -> { Plaid::Types::BusinessFinanceCategory }, optional: true, nullable: true
 
@@ -32,7 +32,7 @@ module Plaid
 
       field :personal_finance_category_icon_url, -> { String }, optional: true, nullable: false
 
-      field :counterparties, -> { Internal::Types::Array[Plaid::Types::TransactionCounterparty] }, optional: true, nullable: false
+      field :counterparties, -> { Internal::Types::Array[Plaid::Types::TransactionCounterparty] }, optional: false, nullable: false
 
       field :merchant_entity_id, -> { String }, optional: true, nullable: true
 

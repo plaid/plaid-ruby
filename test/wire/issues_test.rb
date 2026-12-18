@@ -371,6 +371,177 @@ class IssuesWireTest < WireMockTestCase
     )
   end
 
+  def test_issues_get_incidents_v1_with_wiremock
+    test_id = "issues.get_incidents_v1.0"
+
+    @client.issues.get_incidents_v1(
+      incident_id: "incident_id",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "issues.get_incidents_v1.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_bad_request_error_with_wiremock
+    test_id = "issues.get_incidents_v1.1"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_unauthorized_error_with_wiremock
+    test_id = "issues.get_incidents_v1.2"
+
+    error = assert_raises(Plaid::Errors::UnauthorizedError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_too_many_requests_error_with_wiremock
+    test_id = "issues.get_incidents_v1.3"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_internal_server_error_with_wiremock
+    test_id = "issues.get_incidents_v1.4"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_client_request_error_with_wiremock
+    test_id = "issues.get_incidents_v1.5"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_issues_get_incidents_v1_throws_server_error_with_wiremock
+    test_id = "issues.get_incidents_v1.6"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.issues.get_incidents_v1(
+        incident_id: "incident_id",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "issues.get_incidents_v1.6"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/incidents/v1/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
   def test_issues_match_v1_with_wiremock
     test_id = "issues.match_v1.0"
 
@@ -401,8 +572,68 @@ class IssuesWireTest < WireMockTestCase
     )
   end
 
-  def test_issues_match_v1_throws_bad_request_error_with_wiremock
+  def test_issues_match_v1_incident_and_announcement_with_wiremock
     test_id = "issues.match_v1.1"
+
+    result = @client.issues.match_v1(
+      identifier_type: "ITEM_ID",
+      identifier: "identifier",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "issues.match_v1.1"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/issues/v1/match",
+      query_params: nil,
+      expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/issues/0/impact/affected_new_item_count" => 1,
+        "/issues/0/impact/affected_existing_item_count" => 1
+      }
+    )
+  end
+
+  def test_issues_match_v1_planned_maintenance_with_wiremock
+    test_id = "issues.match_v1.2"
+
+    result = @client.issues.match_v1(
+      identifier_type: "ITEM_ID",
+      identifier: "identifier",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "issues.match_v1.2"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/beta/issues/v1/match",
+      query_params: nil,
+      expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/issues/0/impact/affected_new_item_count" => 1,
+        "/issues/0/impact/affected_existing_item_count" => 1
+      }
+    )
+  end
+
+  def test_issues_match_v1_throws_bad_request_error_with_wiremock
+    test_id = "issues.match_v1.3"
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.issues.match_v1(
@@ -410,7 +641,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.1"
+            "X-Test-Id" => "issues.match_v1.3"
           }
         }
       )
@@ -428,7 +659,7 @@ class IssuesWireTest < WireMockTestCase
   end
 
   def test_issues_match_v1_throws_unauthorized_error_with_wiremock
-    test_id = "issues.match_v1.2"
+    test_id = "issues.match_v1.4"
 
     error = assert_raises(Plaid::Errors::UnauthorizedError) do
       @client.issues.match_v1(
@@ -436,7 +667,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.2"
+            "X-Test-Id" => "issues.match_v1.4"
           }
         }
       )
@@ -454,7 +685,7 @@ class IssuesWireTest < WireMockTestCase
   end
 
   def test_issues_match_v1_throws_too_many_requests_error_with_wiremock
-    test_id = "issues.match_v1.3"
+    test_id = "issues.match_v1.5"
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.issues.match_v1(
@@ -462,7 +693,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.3"
+            "X-Test-Id" => "issues.match_v1.5"
           }
         }
       )
@@ -480,7 +711,7 @@ class IssuesWireTest < WireMockTestCase
   end
 
   def test_issues_match_v1_throws_internal_server_error_with_wiremock
-    test_id = "issues.match_v1.4"
+    test_id = "issues.match_v1.6"
 
     error = assert_raises(Plaid::Errors::ServerError) do
       @client.issues.match_v1(
@@ -488,7 +719,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.4"
+            "X-Test-Id" => "issues.match_v1.6"
           }
         }
       )
@@ -506,7 +737,7 @@ class IssuesWireTest < WireMockTestCase
   end
 
   def test_issues_match_v1_throws_client_request_error_with_wiremock
-    test_id = "issues.match_v1.5"
+    test_id = "issues.match_v1.7"
 
     error = assert_raises(Plaid::Errors::ClientError) do
       @client.issues.match_v1(
@@ -514,7 +745,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.5"
+            "X-Test-Id" => "issues.match_v1.7"
           }
         }
       )
@@ -532,7 +763,7 @@ class IssuesWireTest < WireMockTestCase
   end
 
   def test_issues_match_v1_throws_server_error_with_wiremock
-    test_id = "issues.match_v1.6"
+    test_id = "issues.match_v1.8"
 
     error = assert_raises(Plaid::Errors::ServerError) do
       @client.issues.match_v1(
@@ -540,7 +771,7 @@ class IssuesWireTest < WireMockTestCase
         identifier: "identifier",
         request_options: {
           additional_headers: {
-            "X-Test-Id" => "issues.match_v1.6"
+            "X-Test-Id" => "issues.match_v1.8"
           }
         }
       )

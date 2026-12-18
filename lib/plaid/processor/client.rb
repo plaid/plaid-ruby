@@ -11,7 +11,9 @@ module Plaid
       end
 
       # The `/processor/auth/get` endpoint returns the bank account and bank identification number (such as the routing
-      # number, for US accounts), for a checking, savings, or cash management account that''s associated with a given
+      # number, for US accounts), for an Auth-eligible account (by default, a checking, savings, or cash management
+      # account; see [Enabling additional account types for
+      # Auth](https://plaid.com/docs/auth/#enabling-additional-account-types-for-auth)) that''s associated with a given
       # `processor_token`. The endpoint also returns high-level account data and balances when available.
       #
       # Versioning note: API versions 2019-05-29 and earlier use a different schema for the `numbers` object returned by
@@ -512,9 +514,9 @@ module Plaid
       # if any removed transactions are detected, and
       # [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new
       # transactions are detected. New transactions can be fetched by calling `/processor/transactions/get` or
-      # `/processor/transactions/sync`. Note that the `/processor/transactions/refresh` endpoint is not supported for
-      # Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called
-      # on an Item that contains only non-depository accounts from that institution.
+      # `/processor/transactions/sync`. Note that `/processor/transactions/refresh` returns a `PRODUCTS_NOT_SUPPORTED`
+      # error for a Capital One (`ins_128026`) Item that contains only non-depository accounts, if the Item was created
+      # before May 18, 2026 and hasn't been through update mode since.
       #
       # As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid
       # endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors,
@@ -714,8 +716,9 @@ module Plaid
 
       # The `/processor/liabilities/get` endpoint returns various details about a loan or credit account. Liabilities
       # data is available primarily for US financial institutions, with some limited coverage of Canadian institutions.
-      # Currently supported account types are account type `credit` with account subtype `credit card` or `paypal`, and
-      # account type `loan` with account subtype `student` or `mortgage`.
+      # Supported account types are account type `credit` with account subtype `credit card` or `paypal`; and account
+      # type `loan` with account subtype `auto`, `commercial`, `commercial line of credit`, `consumer`, `home equity`,
+      # `home equity loan`, `line of credit`, `loan`, `mortgage`, or `student`.
       #
       # The types of information returned by Liabilities can include balances and due dates, loan terms, and account
       # details such as original loan amount and guarantor. Data is refreshed approximately once per day; the latest
@@ -930,8 +933,7 @@ module Plaid
         end
       end
 
-      # Used to create a token suitable for sending to one of Plaid's partners to enable integrations. To create a
-      # Stripe bank account token (`btok_...`), use `/processor/stripe/bank_account_token/create`. If using multiple
+      # Used to create a token suitable for sending to one of Plaid's partners to enable integrations. If using multiple
       # processors, multiple different processor tokens can be created for a single access token. Once created, a
       # processor token for a given Item can be modified by calling `/processor/token/permissions/set`. To revoke the
       # processor's access, the entire Item must be deleted by calling `/item/remove`.
@@ -1150,8 +1152,11 @@ module Plaid
       end
 
       #
-      # Used to create a token suitable for sending to Stripe to enable Plaid-Stripe integrations. For a detailed guide
-      # on integrating Stripe, see [Add Stripe to your app](https://plaid.com/docs/auth/partnerships/stripe/).
+      # This endpoint is deprecated. New Stripe integrations should call `/processor/token/create` with `processor` set
+      # to `stripe`, and existing integrations must migrate by July 12, 2027. For details, see [Add Stripe to your
+      # app](https://plaid.com/docs/auth/partnerships/stripe/).
+      #
+      # Used to create a token suitable for sending to Stripe to enable Plaid-Stripe integrations.
       #
       # Note that the Stripe bank account token is a one-time use token. To store bank account information for later
       # use, you can use a Stripe customer object and create an associated bank account from the token, or you can use a

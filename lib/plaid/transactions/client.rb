@@ -126,9 +126,9 @@ module Plaid
       # transactions are detected. New transactions can be fetched by calling `/transactions/get` or
       # `/transactions/sync`.
       #
-      # Note that the `/transactions/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository
-      # accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only
-      # non-depository accounts from that institution.
+      # Note that `/transactions/refresh` returns a `PRODUCTS_NOT_SUPPORTED` error for a Capital One (`ins_128026`) Item
+      # that contains only non-depository accounts, if the Item was created before May 18, 2026 and hasn't been through
+      # update mode since.
       #
       # As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid
       # endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors,

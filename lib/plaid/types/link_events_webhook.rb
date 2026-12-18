@@ -12,11 +12,10 @@ module Plaid
     # sent. If this occurs, events can be grouped using the `link_session_id` field and, if necessary, de-duplicated
     # using the `event_id` field.
     #
-    # By default, the `EVENTS` webhook is sent only for sessions where the end user goes through a Hosted Link flow
-    # (including Link Recovery flows). If you would like to receive this webhook for sessions not using Hosted Link,
-    # contact your account manager or support. This enablement will also cause you to receive the `SESSION_FINISHED`
-    # webhook for non-Hosted-Link sessions and to be able to use `/link/token/get` to receive events data for non-Hosted
-    # Link sessions.
+    # By default, the `EVENTS` webhook is sent only for sessions where the end user goes through a Hosted Link flow. If
+    # you would like to receive this webhook for sessions not using Hosted Link, contact your account manager or
+    # support. This enablement will also cause you to receive the `SESSION_FINISHED` webhook for non-Hosted-Link
+    # sessions and to be able to use `/link/token/get` to receive events data for non-Hosted Link sessions.
     class LinkEventsWebhook < Internal::Types::Model
       field :webhook_type, -> { String }, optional: false, nullable: false
 

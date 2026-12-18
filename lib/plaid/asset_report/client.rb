@@ -200,7 +200,7 @@ module Plaid
       # submitted with your original `/asset_report/create` request, but the original `days_requested` value and the
       # values of any parameters in the `options` object can be overridden with new values. To change these arguments,
       # simply supply new values for them in your request to `/asset_report/refresh`. Submit an empty string ("") for
-      # any previously-populated fields you would like set as empty.
+      # any previously-populated fields you would like set as empty. You can't clear `options.user.ssn`.
       #
       # Note: Asset Report refresh is not supported in Canada.
       #

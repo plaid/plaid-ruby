@@ -8,7 +8,7 @@ module Plaid
     class AddressNullable < Internal::Types::Model
       field :data, -> { Plaid::Types::AddressData }, optional: false, nullable: false
 
-      field :primary, -> { Internal::Types::Boolean }, optional: true, nullable: false
+      field :primary, -> { Internal::Types::Boolean }, optional: false, nullable: false
     end
   end
 end

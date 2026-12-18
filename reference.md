@@ -272,7 +272,7 @@ client.asset_report.get_pdf(asset_report_token: "asset_report_token")
 
 An Asset Report is an immutable snapshot of a user's assets. In order to "refresh" an Asset Report you created previously, you can use the `/asset_report/refresh` endpoint to create a new Asset Report based on the old one, but with the most recent data available.
 
-The new Asset Report will contain the same Items as the original Report, as well as the same filters applied by any call to `/asset_report/filter`. By default, the new Asset Report will also use the same parameters you submitted with your original `/asset_report/create` request, but the original `days_requested` value and the values of any parameters in the `options` object can be overridden with new values. To change these arguments, simply supply new values for them in your request to `/asset_report/refresh`. Submit an empty string ("") for any previously-populated fields you would like set as empty.
+The new Asset Report will contain the same Items as the original Report, as well as the same filters applied by any call to `/asset_report/filter`. By default, the new Asset Report will also use the same parameters you submitted with your original `/asset_report/create` request, but the original `days_requested` value and the values of any parameters in the `options` object can be overridden with new values. To change these arguments, simply supply new values for them in your request to `/asset_report/refresh`. Submit an empty string ("") for any previously-populated fields you would like set as empty. You can't clear `options.user.ssn`.
 
 Note: Asset Report refresh is not supported in Canada.
 </dd>
@@ -535,7 +535,7 @@ client.asset_report.create_audit_copy(asset_report_token: "asset_report_token")
 <dl>
 <dd>
 
-**auditor_id:** `String` — The `auditor_id` of the third party with whom you would like to share the Asset Report.
+**auditor_id:** `String` — The `auditor_id` of the third party with whom you would like to share the Asset Report. If omitted, the Audit Copy is shared with both Fannie Mae and Freddie Mac.
     
 </dd>
 </dl>
@@ -1042,7 +1042,7 @@ client.credit.update_audit_copy_token(
 <dl>
 <dd>
 
-**report_tokens:** `Internal::Types::Array[String]` — Array of tokens which the specified Audit Copy Token will be updated with. The types of token supported are asset report token and employment report token. There can be at most 1 of each token type in the array.
+**report_tokens:** `Internal::Types::Array[String]` — Asset Report tokens used to update the specified Audit Copy Token. You can provide at most one standard (VOA) Asset Report token and one VOE Asset Report token.
     
 </dd>
 </dl>
@@ -1146,7 +1146,7 @@ client.credit.get_sessions
 <dl>
 <dd>
 
-Plaid can create an Audit Copy token of an Asset Report and/or Income Report to share with a participating Government-Sponsored Enterprise (GSE) if you participate in Fannie Mae's Day 1 Certainty™ program or utilize Freddie Mac's Loan Product Advisor® (LPA®) Asset and Income Modeler (AIM). An Audit Copy token contains the same underlying data as the Asset Report and/or Income Report (result of `/credit/payroll_income/get`).
+Plaid can create an Audit Copy token of an Asset Report to share with a participating Government-Sponsored Enterprise (GSE) if you participate in Fannie Mae's Day 1 Certainty™ program or utilize Freddie Mac's Loan Product Advisor® (LPA®) Asset and Income Modeler (AIM). An Audit Copy token contains the same underlying data as the Asset Report.
 
 Use the `/credit/audit_copy_token/create` endpoint to create an `audit_copy_token` and then pass that token to the GSE who needs access.
 </dd>
@@ -3022,7 +3022,7 @@ client.check_report.get_pdf
 <dl>
 <dd>
 
-Use `/cra/check_report/create` to refresh data in an existing report. A Consumer Report will last for 24 hours before expiring; you should call any `/get` endpoints on the report before it expires. If a report expires, you can call `/cra/check_report/create` again to re-generate it and refresh the data in the report. The report is generated from all Items associated with the user, excluding [duplicate Items](https://plaid.com/docs/check/add-to-app/#duplicate-items) and Items that cannot supply data.
+Use `/cra/check_report/create` to refresh data in an existing report. A Consumer Report will last for 24 hours before expiring; you should call any `/get` endpoints on the report before it expires. If a report expires, you can call `/cra/check_report/create` again to re-generate it and refresh the data in the report. The report is generated from all Items associated with the user, excluding [duplicate Items](https://plaid.com/docs/check/add-to-app-legacy/#duplicate-items) and Items that cannot supply data.
 
 Each call to `/cra/check_report/create` creates a new, independent report. `/get` endpoints will retrieve the most recently created report for the requested user.
 </dd>
@@ -3074,7 +3074,7 @@ client.check_report.create(
 <dl>
 <dd>
 
-**webhook:** `String` — The destination URL to which webhooks will be sent
+**webhook:** `String` — The destination URL to which webhooks will be sent. When the request uses a delegated OAuth2 access token, the webhooks for this report go to the URL the partner provides here.
     
 </dd>
 </dl>
@@ -3082,7 +3082,7 @@ client.check_report.create(
 <dl>
 <dd>
 
-**days_requested:** `Integer` — The number of days of data to request for the report. Maximum is 731; minimum is 180. If a value lower than 180 is provided, a minimum of 180 days of history will be requested.
+**days_requested:** `Integer` — The number of days of data to request for the report. Maximum is 731.
     
 </dd>
 </dl>
@@ -3654,6 +3654,8 @@ client.check_report.get_verification(reports_requested: ["VOA"])
 
 The `/cra/check_report/verification/pdf/get` endpoint retrieves the most recent Consumer Report in PDF format, specifically formatted for Home Lending verification use cases. Before calling this endpoint, ensure that you've created a VOA report through Link or the `/cra/check_report/create` endpoint, and have received a `CHECK_REPORT_READY` or a `USER_CHECK_REPORT_READY` webhook.
 
+If the Consumer Report was requested with fewer than 31 days of history, this endpoint returns `INSUFFICIENT_TRANSACTION_DATA` when generating an Employment Refresh PDF. To request a new report, set `cra_options.days_requested` on `/link/token/create` or `days_requested` on `/cra/check_report/create` to at least 31.
+
 The response to `/cra/check_report/verification/pdf/get` is the PDF binary data. The `request_id`  is returned in the `Plaid-Request-ID` header.
 </dd>
 </dl>
@@ -4048,8 +4050,7 @@ client.cra_report.create(
   user_id: "user_id",
   products: [],
   scope: "PLAID_NETWORK",
-  decision_stage: "PREQUALIFICATION",
-  consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT"
+  decision_stage: "PREQUALIFICATION"
 )
 ```
 </dd>
@@ -4073,7 +4074,7 @@ client.cra_report.create(
 <dl>
 <dd>
 
-**products:** `Internal::Types::Array[Plaid::Types::CraReportProduct]` — The Plaid Check products, versions, and options to generate for the report.
+**products:** `Internal::Types::Array[Plaid::Types::CraReportProduct]` — The Plaid Check products, versions, and options to generate for the report. `cra_base_report`, `cra_home_lending_voa`, `cra_prism`, and `cra_ultrafico` require a `scope` of `CLIENT_USER`.
     
 </dd>
 </dl>
@@ -4098,6 +4099,8 @@ client.cra_report.create(
 <dd>
 
 **consumer_report_permissible_purpose:** `Plaid::CraReport::Types::CraReportCreateRequestConsumerReportPermissiblePurpose` 
+
+Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
 
 Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
 
@@ -4211,8 +4214,7 @@ Describes the reason you are generating a Consumer Report for this user. The pur
 client.cra_report.get(
   user_id: "user_id",
   products: [],
-  decision_stage: "PREQUALIFICATION",
-  consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT"
+  decision_stage: "PREQUALIFICATION"
 )
 ```
 </dd>
@@ -4236,7 +4238,7 @@ client.cra_report.get(
 <dl>
 <dd>
 
-**products:** `Internal::Types::Array[Plaid::Types::CraReportGetRequestProduct]` — The requested products and their versions, e.g. `[{"product":"cra_income_insights","version":"V2"}]`.
+**products:** `Internal::Types::Array[Plaid::Types::CraReportGetRequestProduct]` — The requested products and their versions, e.g. `[{"product":"cra_income_insights","version":"V2"}]`. `cra_base_report`, `cra_home_lending_voa`, `cra_prism`, and `cra_ultrafico` require a `scope` of `CLIENT_USER`. `cra_qualify` and `cra_home_lending` require a `scope` of `PLAID_NETWORK`.
     
 </dd>
 </dl>
@@ -4252,7 +4254,31 @@ client.cra_report.get(
 <dl>
 <dd>
 
-**decision_stage:** `Plaid::Types::CraReportDecisionStage` 
+**decision_stage:** `Plaid::CraReport::Types::CraReportGetRequestDecisionStage` 
+
+The stage in the credit or other eligibility decisioning lifecycle for which a given report will be utilized.
+
+Allowable permissible purposes for `PREQUALIFICATION`:
+
+- `WRITTEN_INSTRUCTION_PREQUALIFICATION`
+
+Allowable permissible purposes for `DECISIONING`:
+
+- `ELIGIBILITY_FOR_GOVT_BENEFITS`
+- `EXTENSION_OF_CREDIT`
+- `INSURANCE_UNDERWRITING`
+- `LEGITIMATE_BUSINESS_NEED_OTHER`
+- `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`
+- `WRITTEN_INSTRUCTION_OTHER`
+
+Allowable permissible purposes for `SERVICING`:
+
+- `ACCOUNT_REVIEW_CREDIT`
+- `ACCOUNT_REVIEW_NON_CREDIT`
+- `SECONDARY_INVESTOR`
+- `WRITTEN_INSTRUCTION_OTHER`
+
+If an incompatible `decision_stage` and `consumer_report_permissible_purpose` pairing is requested, an `INVALID_FIELD` error is returned. If your client isn't yet enabled for a given `decision_stage` on a product, a `DECISION_STAGE_NOT_ENABLED` error is returned instead (contact your Plaid account manager to enable it).
     
 </dd>
 </dl>
@@ -4262,7 +4288,13 @@ client.cra_report.get(
 
 **consumer_report_permissible_purpose:** `Plaid::CraReport::Types::CraReportGetRequestConsumerReportPermissiblePurpose` 
 
+Required when the report scope is `PLAID_NETWORK` or `CLIENT_USER`.
+
 Describes the reason you are generating a Consumer Report for this user. The purpose must be one of the allowable permissible purposes for the `decision_stage`.
+
+`ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A).
+
+`ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii).
 
 `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A).
 
@@ -4277,6 +4309,8 @@ Describes the reason you are generating a Consumer Report for this user. The pur
 `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D).
 
 `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C).
+
+`SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E).
     
 </dd>
 </dl>
@@ -4284,7 +4318,7 @@ Describes the reason you are generating a Consumer Report for this user. The pur
 <dl>
 <dd>
 
-**report_id:** `String` — A unique ID identifying a Consumer Report. Like all Plaid identifiers, this ID is case sensitive. Required when `scope` is `CLIENT_USER`. When provided, that specific report is returned. Otherwise, the report is built from the user's latest Plaid Network data, and the request returns a `REPORT_NOT_FOUND` error if that data is missing or expired. Omit this field when retrieving a report without a prior `/cra/report/create` or `/link/token/create` request.
+**report_id:** `String` — A unique ID identifying a Consumer Report. Like all Plaid identifiers, this ID is case sensitive. Required when `scope` is `CLIENT_USER` or `decision_stage` is `SERVICING`; for `SERVICING`, pass the `report_id` from the `CRA_REPORT_UPDATED` webhook. When provided, that specific report is returned. Otherwise, the report is built from the user's latest Plaid Network data, and the request returns a `REPORT_NOT_FOUND` error if that data is missing or expired. Omit this field when retrieving a report without a prior `/cra/report/create` or `/link/token/create` request.
     
 </dd>
 </dl>
@@ -6049,7 +6083,7 @@ client.network.get_status(user: {
 <dl>
 <dd>
 
-The `/auth/get` endpoint returns the bank account and bank identification numbers (such as routing numbers, for US accounts) associated with an Item's checking, savings, and cash management accounts, along with high-level account data and balances when available.
+The `/auth/get` endpoint returns the bank account and bank identification numbers (such as routing numbers, for US accounts) associated with an Item's Auth-eligible accounts (by default, checking, savings, and cash management accounts; see [Enabling additional account types for Auth](https://plaid.com/docs/auth/#enabling-additional-account-types-for-auth)), along with high-level account data and balances when available.
 
 Versioning note: In API version 2017-03-08, the schema of the `numbers` object returned by this endpoint is substantially different. For details, see [Plaid API versioning](https://plaid.com/docs/api/versioning/#version-2018-05-22).
 </dd>
@@ -6121,7 +6155,7 @@ client.auth.get(access_token: "access_token")
 <dl>
 <dd>
 
-The `/auth/verify` endpoint verifies bank account and routing numbers and (optionally) account owner names against Plaid's database via [Database Auth](https://plaid.com/docs/auth/coverage/database-auth/). It can be used to verify account numbers that were not collected via the Plaid Link flow.
+The `/auth/verify` endpoint verifies bank account and routing numbers and (optionally) account owner names against Plaid's database via [Database Auth](https://plaid.com/docs/auth/coverage/database-auth/). It can be used to verify account numbers that were not collected via the Plaid Link flow. `/auth/verify` supports US accounts only.
 
 This endpoint is currently in Early Availability; contact sales or your Plaid account manager to request access.
 </dd>
@@ -6304,7 +6338,7 @@ client.transactions.get(
 
 If changes to transactions are discovered after calling `/transactions/refresh`, Plaid will fire a webhook: for `/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) will be fired if there are any transactions updated, added, or removed. For users of both `/transactions/sync` and `/transactions/get`, [`TRANSACTIONS_REMOVED`](https://plaid.com/docs/api/products/transactions/#transactions_removed) will be fired if any removed transactions are detected, and [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new transactions are detected. New transactions can be fetched by calling `/transactions/get` or `/transactions/sync`.
 
-Note that the `/transactions/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.
+Note that `/transactions/refresh` returns a `PRODUCTS_NOT_SUPPORTED` error for a Capital One (`ins_128026`) Item that contains only non-depository accounts, if the Item was created before May 18, 2026 and hasn't been through update mode since.
 
 As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.
 
@@ -6951,7 +6985,7 @@ client.transactions.get_user_insights(client_user_id: "client_user_id")
 
 Use the `/sandbox/transactions/create` endpoint to create new transactions for an existing Item. This endpoint can be used to add up to 10 transactions to any Item at a time.
 
-This endpoint can be used with any Item created in the Sandbox environment. Added transactions persist across subsequent calls to `/transactions/get` and `/transactions/sync`.
+This endpoint can be used with any Sandbox Item that has Transactions enabled. Added transactions appear in the next `/transactions/sync` response without a call to `/transactions/refresh`, and persist across subsequent calls to `/transactions/get` and `/transactions/sync`.
 
 Each transaction is added to the account named by its `account_id`. When `account_id` is omitted, the transaction is added to the Item's checking account, or, for a custom Sandbox user, to the first depository account listed in its `override_accounts`, or its first account if it has no depository account.
 </dd>
@@ -7201,6 +7235,8 @@ client.sandbox.create_public_token(
 The `/sandbox/item/fire_webhook` endpoint is used to test that code correctly handles webhooks. This endpoint can trigger the following webhooks:
 
 `DEFAULT_UPDATE`: Webhook to be fired for a given Sandbox Item simulating a default update event for the respective product as specified with the `webhook_type` in the request body. Valid Sandbox `DEFAULT_UPDATE` webhook types include: `AUTH`, `IDENTITY`, `TRANSACTIONS`, `INVESTMENTS_TRANSACTIONS`, `LIABILITIES`, `HOLDINGS`. If the Item does not support the product, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.
+
+`HISTORICAL_UPDATE`: Investments webhook to be fired for a given Sandbox Item simulating the completion of a background pull of its investment transaction history. `webhook_type` must be `INVESTMENTS_TRANSACTIONS`, and the webhook reports 0 new and 0 cancelled investment transactions. If the Item does not support Investments, a `SANDBOX_PRODUCT_NOT_ENABLED` error will result.
 
 `NEW_ACCOUNTS_AVAILABLE`: Fired to indicate that a new account is available on the Item and you can launch update mode to request access to it.
 
@@ -7966,7 +8002,7 @@ client.sandbox.simulate_transfer_sweep
 <dl>
 <dd>
 
-Use the `/sandbox/transfer/simulate` endpoint to simulate a transfer event in the Sandbox environment.  Note that while an event will be simulated and will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, no transactions will actually take place and funds will not move between accounts, even within the Sandbox.
+Use the `/sandbox/transfer/simulate` endpoint to simulate a transfer event in the Sandbox environment. The event will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, and Plaid Ledger balances will change as they would for the same event in Production. The balance of the end user's account will not change, and no transaction will be added to that account.
 </dd>
 </dl>
 </dd>
@@ -8077,7 +8113,7 @@ An error will be returned if the event type is incompatible with the current tra
 <dl>
 <dd>
 
-Use the `/sandbox/transfer/refund/simulate` endpoint to simulate a refund event in the Sandbox environment.  Note that while an event will be simulated and will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, no transactions will actually take place and funds will not move between accounts, even within the Sandbox.
+Use the `/sandbox/transfer/refund/simulate` endpoint to simulate a refund event in the Sandbox environment. The event will appear when using endpoints such as `/transfer/event/sync` or `/transfer/event/list`, and Plaid Ledger balances will change as they would for the same event in Production. The balance of the end user's account will not change, and no transaction will be added to that account.
 </dd>
 </dl>
 </dd>
@@ -9287,7 +9323,7 @@ client.sandbox.update_cra_cashflow_updates
 <dl>
 <dd>
 
-Use the `/sandbox/cra/servicing/simulate` endpoint to synchronously seed a CRA Servicing report in the Sandbox environment and return a `report_id` that can be fetched via `/cra/check_report/base_report/get` or `/cra/check_report/income_insights/get`. This endpoint also fires a `CRA_REPORT_UPDATED` webhook, mirroring the notification a live subscription would emit.
+Use the `/sandbox/cra/servicing/simulate` endpoint to simulate a report update for a CRA Servicing subscription in the Sandbox environment. The endpoint seeds a report, returns a `report_id` that can be fetched via `/cra/report/get` with `decision_stage` set to `SERVICING`, and fires a `CRA_REPORT_UPDATED` webhook, mirroring the notification a live subscription would emit.
 </dd>
 </dl>
 </dd>
@@ -9442,8 +9478,6 @@ client.sandbox.select_oauth_accounts(
 `/cashflow_report/refresh` is an endpoint that initiates an on-demand extraction to fetch the newest transactions for an Item (given an `item_id`). The Item must already have Cashflow Report added as a product in order to call `/cashflow_report/refresh`.
 
 After calling `/cashflow_report/refresh`, Plaid will fire a webhook `CASHFLOW_REPORT_READY` alerting clients that new transactions data can then be ingested via `/cashflow_report/get` or the webhook will contain an error code informing there was an error in refreshing transactions data.
-
-Note that the `/cashflow_report/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.
 
 As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but up to 30 seconds or more). If you encounter errors, you may find it necessary to adjust your timeout period for requests.
 </dd>
@@ -12605,7 +12639,7 @@ client.watchlist_screening_entity.update(entity_watchlist_screening_id: "entscr_
 <dl>
 <dd>
 
-**status:** `Plaid::Types::WatchlistScreeningStatus` 
+**status:** `Plaid::Types::UpdateWatchlistScreeningStatus` 
     
 </dd>
 </dl>
@@ -13381,7 +13415,7 @@ client.watchlist_screening_individual.update(watchlist_screening_id: "scr_52xR9L
 <dl>
 <dd>
 
-**status:** `Plaid::Types::WatchlistScreeningStatus` 
+**status:** `Plaid::Types::UpdateWatchlistScreeningStatus` 
     
 </dd>
 </dl>
@@ -14760,6 +14794,15 @@ client.protect.create_cash_advance_repayment(
 <dd>
 
 Upload a CSV file of cash advance decision or repayment feedback. Each row is equivalent to one call to `/protect/cash_advance/decision/create` or `/protect/cash_advance/repayment/create`. Send the request as `multipart/form-data` with `client_id` and `secret` in the `PLAID-CLIENT-ID` and `PLAID-SECRET` headers. The file is accepted for asynchronous processing; the response contains a `request_id` and an `upload_id` that identifies the upload.
+
+The file must pass all of the following validations:
+
+- The header row has exactly the columns for the file's `feedback_type`.
+- Every row has the same number of columns as the header row.
+- At least half of the rows pass validation.
+- At least one user in the first 50 valid rows has a linked Item.
+
+A file that fails any of these validations is rejected with an `INVALID_REQUEST` error. In an accepted file, any rows that fail validation are skipped. For the CSV columns, see [Report advance outcomes](https://plaid.com/docs/protect/cash-advance-index/#report-advance-outcomes).
 </dd>
 </dl>
 </dd>
@@ -14834,7 +14877,9 @@ client.protect.upload_cash_advance_feedback(
 
 Compute a Protect Trust Index score for a user. The model selected determines what is scored and what additional fields the response contains. For example, `ti-link-session-3-<client>` scores a completed Link session for fraud risk; `cash-advance-ongoing-<client>-1.0` scores repayment risk for a cash advance, additionally populating per-amount-bucket subscores. Cash-advance models require that the user have a Plaid Item with Transactions enabled, or an Assets Report, before scoring.
 
-The endpoint returns HTTP 400 with `error_type` = `INVALID_REQUEST` and `error_code` = `FAILED_PRECONDITION` when a required precondition is not met: for link-session models, when the Link session has not completed; for cash-advance models, when the user has not successfully linked any Item. For device-session models, the endpoint may return retryable `error_code` = `SESSION_NOT_READY` until the Protect SDK has delivered device data for the session.
+For Trust Index Link session models, wait for the `PROTECT_USER_EVENT` webhook with `event_type` set to `PROTECT_RUN_FINISH`, then pass its `link_session_id` as `model_inputs.link.link_session_id`.
+
+If the request returns [`SESSION_NOT_READY`](https://plaid.com/docs/errors/invalid-request/#session_not_ready), even after `PROTECT_RUN_FINISH`, retry with exponential backoff until you get a result or need to make your decision. If it returns [`SESSION_INELIGIBLE`](https://plaid.com/docs/errors/invalid-request/#session_ineligible), the session can't be scored, so don't retry.
 </dd>
 </dl>
 </dd>
@@ -14867,7 +14912,7 @@ client.protect.compute(
 <dl>
 <dd>
 
-**model:** `String` — The name of the Trust Index model to use for scoring. Examples: `ti-link-session-3` or `ti-link-session-3.0` (link-session fraud), `ti-identity-2.0` (identity fraud), and `cash-advance-ongoing-<client>-1.0` (cash advances). Cash-advance models are client-scoped; use the model name issued for your client. The model specified may require certain fields within `model_inputs`; for example, `ti-link-session-2` requires the `link` field. Cash-advance models do not use `model_inputs`.
+**model:** `String` — The name of the Trust Index model to use for scoring. Examples: `ti-link-session-3` or `ti-link-session-3.0` (link-session fraud), `ti-identity-2.0-<client>` (identity fraud), and `cash-advance-ongoing-<client>-1.0` (cash advances). Identity and cash-advance models are client-scoped; use the model name issued for your client. The model specified may require certain fields within `model_inputs`; for example, `ti-link-session-2` requires the `link` field. Cash-advance models do not use `model_inputs`.
     
 </dd>
 </dl>
@@ -15064,7 +15109,11 @@ client.protect.get_event(event_id: "event_id")
 <dl>
 <dd>
 
-Retrieve the current state of a specific business verification.
+Retrieve the current status and results of a business verification. After receiving a `BUSINESS_VERIFICATION` webhook with `webhook_code: STATUS_UPDATED`, pass the payload's `business_verification_id` and call this endpoint in the Plaid environment specified in the payload.
+
+If you haven't received a webhook with a final status, poll this endpoint in the same environment as `/business_verification/create`, using the `id` from that response as `business_verification_id`. Stop polling when the top-level `status` is `success` or `failed`. A verification in `pending_review` stays there until your team reviews its screening hits in the Plaid Dashboard, so it can remain in that state much longer than automated checks take.
+
+Result objects can be `null` while checks are processing or when no result is available. Read the overall `status` and individual check results to determine the outcome.
 </dd>
 </dl>
 </dd>
@@ -15126,7 +15175,11 @@ client.business_verification.get(business_verification_id: "busver_52xR9LKo77r1N
 <dl>
 <dd>
 
-Create a new business verification to check a business's identity and risk profile.
+Create a business verification to check a business's identity and risk profile. Provide a published `template_id`, `client_user_id`, business name, and complete US business address. Plaid applies the active published version of the template in the requested environment. The template configures the checks, including optional website analysis and industry classification. The response identifies the applied template and version and includes `requested_checks` for the selected optional checks.
+
+Verification processing is asynchronous. A newly created verification initially has `status: active`. Save the returned `id` to look up the verification. If you subscribe to the Business Verification status event, Plaid sends a `BUSINESS_VERIFICATION` webhook with `webhook_code: STATUS_UPDATED` whenever the verification's status changes, including when it moves to `pending_review` and when it reaches `success` or `failed`. Call `/business_verification/get` to retrieve the current status and results.
+
+A duplicate create for the same client, `client_user_id`, and logical `template_id` returns HTTP 400 by default, regardless of template version. Set `is_idempotent` to `true` to return the existing verification and its originally applied template version. Schema-valid input differences are ignored; inputs are not updated and checks are not rerun. If the existing verification was started through a hosted Business Verification flow and hasn't been submitted yet, the request returns HTTP 400 even when `is_idempotent` is `true`.
 </dd>
 </dl>
 </dd>
@@ -15142,6 +15195,7 @@ Create a new business verification to check a business's identity and risk profi
 
 ```ruby
 client.business_verification.create(
+  template_id: "busvtmp_4FrXJvfQU3zGUR",
   client_user_id: "your-db-id-3b24110",
   business: {
     name: "Acme Corporation",
@@ -15166,6 +15220,14 @@ client.business_verification.create(
 <dl>
 <dd>
 
+**template_id:** `String` — Logical ID of the Business Verification template to apply. The server selects its active published version in this environment. Do not supply a template version.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **client_user_id:** `String` 
     
 </dd>
@@ -15182,7 +15244,11 @@ client.business_verification.create(
 <dl>
 <dd>
 
-**options:** `Plaid::Types::BusinessVerificationCreateRequestOptions` 
+**is_idempotent:** `Internal::Types::Boolean` 
+
+An optional flag specifying how to handle attempts to create a Business Verification when one already exists for this client, `client_user_id`, and logical `template_id`, regardless of template version. Applies only to `/business_verification/create`.
+If true, return the existing Business Verification with HTTP 200, including its current results and originally applied template version. Schema-valid input differences are ignored; inputs are not updated and checks are not rerun. If the existing verification was started through a hosted Business Verification flow and hasn't been submitted yet, the request returns HTTP 400 even when `is_idempotent` is `true`.
+If omitted, null, or false, reject a duplicate create with HTTP 400. Setting this flag to false does not start a new verification attempt.
     
 </dd>
 </dl>
@@ -15215,7 +15281,7 @@ client.business_verification.create(
 <dl>
 <dd>
 
-The `/processor/auth/get` endpoint returns the bank account and bank identification number (such as the routing number, for US accounts), for a checking, savings, or cash management account that''s associated with a given `processor_token`. The endpoint also returns high-level account data and balances when available.
+The `/processor/auth/get` endpoint returns the bank account and bank identification number (such as the routing number, for US accounts), for an Auth-eligible account (by default, a checking, savings, or cash management account; see [Enabling additional account types for Auth](https://plaid.com/docs/auth/#enabling-additional-account-types-for-auth)) that''s associated with a given `processor_token`. The endpoint also returns high-level account data and balances when available.
 
 Versioning note: API versions 2019-05-29 and earlier use a different schema for the `numbers` object returned by this endpoint. For details, see [Plaid API versioning](https://plaid.com/docs/api/versioning/#version-2020-09-14).
 </dd>
@@ -15783,7 +15849,7 @@ Note: The upper-bound length of this cursor is 256 characters of base64.
 <dl>
 <dd>
 
-`/processor/transactions/refresh` is an optional endpoint for users of the Transactions product. It initiates an on-demand extraction to fetch the newest transactions for a processor token. This on-demand extraction takes place in addition to the periodic extractions that automatically occur one or more times per day for any Transactions-enabled processor token. If changes to transactions are discovered after calling `/processor/transactions/refresh`, Plaid will fire a webhook: for `/processor/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) will be fired if there are any transactions updated, added, or removed. For users of both `/processor/transactions/sync` and `/processor/transactions/get`, [`TRANSACTIONS_REMOVED`](https://plaid.com/docs/api/products/transactions/#transactions_removed) will be fired if any removed transactions are detected, and [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new transactions are detected. New transactions can be fetched by calling `/processor/transactions/get` or `/processor/transactions/sync`. Note that the `/processor/transactions/refresh` endpoint is not supported for Capital One (`ins_128026`) non-depository accounts and will result in a `PRODUCTS_NOT_SUPPORTED` error if called on an Item that contains only non-depository accounts from that institution.
+`/processor/transactions/refresh` is an optional endpoint for users of the Transactions product. It initiates an on-demand extraction to fetch the newest transactions for a processor token. This on-demand extraction takes place in addition to the periodic extractions that automatically occur one or more times per day for any Transactions-enabled processor token. If changes to transactions are discovered after calling `/processor/transactions/refresh`, Plaid will fire a webhook: for `/processor/transactions/sync` users, [`SYNC_UPDATES_AVAILABLE`](https://plaid.com/docs/api/products/transactions/#sync_updates_available) will be fired if there are any transactions updated, added, or removed. For users of both `/processor/transactions/sync` and `/processor/transactions/get`, [`TRANSACTIONS_REMOVED`](https://plaid.com/docs/api/products/transactions/#transactions_removed) will be fired if any removed transactions are detected, and [`DEFAULT_UPDATE`](https://plaid.com/docs/api/products/transactions/#default_update) will be fired if any new transactions are detected. New transactions can be fetched by calling `/processor/transactions/get` or `/processor/transactions/sync`. Note that `/processor/transactions/refresh` returns a `PRODUCTS_NOT_SUPPORTED` error for a Capital One (`ins_128026`) Item that contains only non-depository accounts, if the Item was created before May 18, 2026 and hasn't been through update mode since.
 
 As this endpoint triggers a synchronous request for fresh data, latency may be higher than for other Plaid endpoints (typically less than 10 seconds, but occasionally up to 30 seconds or more); if you encounter errors, you may find it necessary to adjust your timeout period when making requests.
 
@@ -16088,7 +16154,7 @@ client.processor.create_bank_transfer(
 <dl>
 <dd>
 
-The `/processor/liabilities/get` endpoint returns various details about a loan or credit account. Liabilities data is available primarily for US financial institutions, with some limited coverage of Canadian institutions. Currently supported account types are account type `credit` with account subtype `credit card` or `paypal`, and account type `loan` with account subtype `student` or `mortgage`.
+The `/processor/liabilities/get` endpoint returns various details about a loan or credit account. Liabilities data is available primarily for US financial institutions, with some limited coverage of Canadian institutions. Supported account types are account type `credit` with account subtype `credit card` or `paypal`; and account type `loan` with account subtype `auto`, `commercial`, `commercial line of credit`, `consumer`, `home equity`, `home equity loan`, `line of credit`, `loan`, `mortgage`, or `student`.
 
 The types of information returned by Liabilities can include balances and due dates, loan terms, and account details such as original loan amount and guarantor. Data is refreshed approximately once per day; the latest data can be retrieved by calling `/processor/liabilities/get`.
 
@@ -16358,7 +16424,7 @@ client.processor.get_balance(processor_token: "processor_token")
 <dl>
 <dd>
 
-Used to create a token suitable for sending to one of Plaid's partners to enable integrations. To create a Stripe bank account token (`btok_...`), use `/processor/stripe/bank_account_token/create`. If using multiple processors, multiple different processor tokens can be created for a single access token. Once created, a processor token for a given Item can be modified by calling `/processor/token/permissions/set`. To revoke the processor's access, the entire Item must be deleted by calling `/item/remove`.
+Used to create a token suitable for sending to one of Plaid's partners to enable integrations. If using multiple processors, multiple different processor tokens can be created for a single access token. Once created, a processor token for a given Item can be modified by calling `/processor/token/permissions/set`. To revoke the processor's access, the entire Item must be deleted by calling `/item/remove`.
 </dd>
 </dl>
 </dd>
@@ -16649,7 +16715,9 @@ client.processor.update_token_webhook(
 <dd>
 
 
-Used to create a token suitable for sending to Stripe to enable Plaid-Stripe integrations. For a detailed guide on integrating Stripe, see [Add Stripe to your app](https://plaid.com/docs/auth/partnerships/stripe/).
+This endpoint is deprecated. New Stripe integrations should call `/processor/token/create` with `processor` set to `stripe`, and existing integrations must migrate by July 12, 2027. For details, see [Add Stripe to your app](https://plaid.com/docs/auth/partnerships/stripe/).
+
+Used to create a token suitable for sending to Stripe to enable Plaid-Stripe integrations.
 
 Note that the Stripe bank account token is a one-time use token. To store bank account information for later use, you can use a Stripe customer object and create an associated bank account from the token, or you can use a Stripe Custom account and create an associated external bank account from the token. This bank account information should work indefinitely, unless the user's bank account information changes or they revoke Plaid's permissions to access their account. Stripe bank account information cannot be modified once the bank account token has been created. If you ever need to change the bank account details used by Stripe for a specific customer, have the user go through Link again and create a new bank account token from the new `access_token`.
 
@@ -16806,9 +16874,11 @@ client.processor.create_apex_processor_token(
 
 To page through events, omit `cursor` on your first request, then pass the previous response's `next_cursor` on each later request. Store `next_cursor` even when `has_more` is `false`, so your next poll returns only newer events.
 
-Filters are optional. An event matches a filter if it matches any of the filter's values, and must match every filter you provide.
+Filters are optional. An event matches a filter if it matches any of the filter's values, and must match every filter you provide. A request can include up to 100 `item_ids`, and up to 10 values each in `webhook_types` and `webhook_codes`.
 
 Events older than 7 days are not retained. If your cursor or `start_time` is older than that, the request fails with `WEBHOOK_EVENTS_CURSOR_EXPIRED` or `WEBHOOK_EVENTS_START_TIME_OUT_OF_RANGE`.
+
+If a request takes too long, it fails with `REQUEST_TIMEOUT` (HTTP 504). Retry the request. If it keeps timing out, add `item_ids`, or remove `webhook_types`, `webhook_codes`, and `delivery_statuses` and filter the returned events yourself. You can keep using the same `cursor` when you change filters.
 
 This endpoint is in beta and may change in backwards-incompatible ways. Send feedback to building@plaid.com.
 </dd>
@@ -16864,7 +16934,7 @@ client.webhook_events.list(count: 100)
 <dl>
 <dd>
 
-**webhook_types:** `Internal::Types::Array[String]` — Return only events with these webhook types, for example `ITEM`. Case-sensitive.
+**webhook_types:** `Internal::Types::Array[String]` — Return only events with these webhook types, for example `ITEM`. Case-sensitive. Up to 10 values.
     
 </dd>
 </dl>
@@ -16872,7 +16942,7 @@ client.webhook_events.list(count: 100)
 <dl>
 <dd>
 
-**webhook_codes:** `Internal::Types::Array[String]` — Return only events with these webhook codes, for example `ERROR`. Case-sensitive.
+**webhook_codes:** `Internal::Types::Array[String]` — Return only events with these webhook codes, for example `ERROR`. Case-sensitive. Up to 10 values.
     
 </dd>
 </dl>
@@ -16880,7 +16950,7 @@ client.webhook_events.list(count: 100)
 <dl>
 <dd>
 
-**item_ids:** `Internal::Types::Array[String]` — Return only events for these Items.
+**item_ids:** `Internal::Types::Array[String]` — Return only events for these Items. Up to 100 Item IDs.
     
 </dd>
 </dl>
@@ -17213,7 +17283,7 @@ client.payment_initiation.reverse_payment(
 <dl>
 <dd>
 
-**reference:** `String` — A reference for the refund. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces.
+**reference:** `String` — A reference for the refund. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. The characters must not all be the same.
     
 </dd>
 </dl>
@@ -17909,7 +17979,7 @@ client.payment_initiation.execute_consent_payment(
 
 **reference:** `String` 
 
-A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them).
+A reference for the payment. This must be a string of at most 18 characters containing only letters, numbers, and spaces (since not all institutions support them). Some UK banks accept only the consent's `reference` on payments made under the consent. At those banks, Plaid replaces this value with the consent's `reference` and returns the value it sent as `adjusted_reference` in `/payment_initiation/payment/get` and the `PAYMENT_STATUS_UPDATE` webhook.
 If not provided, Plaid will automatically fall back to the reference from consent. In order to track settlement via Payment Confirmation, each payment must have a unique reference. If the reference provided through the API is not unique, Plaid will adjust it.
 Some institutions may limit the reference to less than 18 characters. If necessary, Plaid will adjust the reference by truncating it to fit the institution's requirements.
 Both the originally provided and automatically adjusted references (if any) can be found in the `reference` and `adjusted_reference` fields, respectively.
@@ -18188,9 +18258,15 @@ Transactions are returned in reverse-chronological order, and the sequence of tr
 
 Due to the potentially large number of investment transactions associated with an Item, results are paginated. Manipulate the count and offset parameters in conjunction with the `total_investment_transactions` response body field to fetch all available investment transactions.
 
-Note that Investments does not have a webhook to indicate when initial transaction data has loaded (unless you use the `async_update` option). Instead, if transactions data is not ready when `/investments/transactions/get` is first called, Plaid will wait for the data. For this reason, calling `/investments/transactions/get` immediately after Link may take up to one to two minutes to return.
+What `/investments/transactions/get` returns right after Investments is added depends on how it was added:
 
-Data returned by the asynchronous investments extraction flow (when `async_update` is set to true) may not be immediately available to `/investments/transactions/get`. To be alerted when the data is ready to be fetched, listen for the `HISTORICAL_UPDATE` webhook. If no investments history is ready when `/investments/transactions/get` is called, it will return a `PRODUCT_NOT_READY` error.
+- If Investments was in `required_if_supported_products`, or in `products` with `investments.async_update` set to `true`, Plaid fetches the history in the background. Until the `INVESTMENTS_TRANSACTIONS: HISTORICAL_UPDATE` webhook fires, the endpoint returns only a short recent history (typically up to 30 days). `investments.async_update` is always `true` for Plaid teams created on or after November 18, 2026.
+- If Investments was in `optional_products`, Plaid fetches the history only after Link. For Plaid teams created on or after November 18, 2026, the endpoint returns a `PRODUCT_NOT_READY` error until the `HISTORICAL_UPDATE` webhook fires. For older teams, Plaid waits for the data.
+- If Investments was in `products` and `investments.async_update` was `false` or omitted, Plaid fetched the full history during Link, so it's available right away.
+- If Investments was added after Link and `options.async_update` is false, Plaid waits for the data, so the first call may take one to two minutes to return.
+- If Investments was added after Link and `options.async_update` is true, the endpoint returns a `PRODUCT_NOT_READY` error until the `HISTORICAL_UPDATE` webhook fires. `options.async_update` is always true for Plaid teams created on or after November 18, 2026.
+
+For details, see [Investments transactions initialization behavior](https://plaid.com/docs/investments/#investments-transactions-initialization-behavior).
 
 Returns a `Plaid::Internal::OffsetItemIterator` that yields each `Plaid::Types::InvestmentTransaction` in the `investment_transactions` field of every page, requesting pages as they are needed. Call `pages` on it to get each page as a `Plaid::Types::InvestmentsTransactionsGetResponse`, including its other fields.
 
@@ -18870,6 +18946,14 @@ If you include `signal` in `additional_consented_products`, you will need to cal
 <dd>
 
 **financekit_supported:** `Internal::Types::Boolean` — If `true`, indicates that client supports linking FinanceKit / AppleCard items. Defaults to `false`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**native_passkey_supported:** `Internal::Types::Boolean` — Whether the app build opening this Link token may use native passkey sign-in and creation. On iOS, set `true` only for builds whose Associated Domains entitlement includes `webcredentials:plaid.com`; omitted or `null` means `false`. On Android, omitted or `null` means native passkeys are on for apps whose package and signing certificate are registered with Plaid; set `false` to turn them off.
     
 </dd>
 </dl>
@@ -19695,7 +19779,7 @@ client.transfer.migrate_account(
 
 Use the `/transfer/return/recover` endpoint to notify Plaid that you have recovered some or all of the loss on a returned guaranteed transfer.
 
-Recovery can be reported in full or in parts; the sum of recovered amounts across calls cannot exceed the guaranteed amount of the original transfer.
+Recovery can be reported in full or in parts. Plaid debits your Ledger for at most the guaranteed amount of the original transfer. If a call would bring the total recovered past the guaranteed amount, only the remaining amount will be debited. If earlier calls already add up to the guaranteed amount, the call succeeds without a debit or a `client_return_recovered` event.
 
 This endpoint is available only if joint return recovery is enabled for your client. To enable it, contact your account manager.
 </dd>
@@ -21673,7 +21757,7 @@ client.wallet.execute_transaction(
 
 **reference:** `String` 
 
-A reference for the transaction. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces.
+A reference for the transaction. This must be a string of 6 to 18 characters containing only letters, numbers, and spaces. The characters must not all be the same.
 Ensure that the `reference` field is unique for each transaction.
     
 </dd>
@@ -21683,6 +21767,14 @@ Ensure that the `reference` field is unique for each transaction.
 <dd>
 
 **originating_fund_source:** `Plaid::Types::OriginatingFundSource` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**payee_verification_id:** `String` — The ID of a payee verification from `/wallet/payee/verification/create`. The payout uses that check's result and does not run another check. Plaid rejects the request if the check is for a different wallet or a different payee account, or if the check's status is `ERROR`.
     
 </dd>
 </dl>
@@ -21854,6 +21946,155 @@ client.wallet.list_transactions(wallet_id: "wallet_id")
 </dl>
 </details>
 
+<details><summary><code>client.wallet.<a href="/lib/plaid/wallet/client.rb">create_payee_verification</a>(request) -> Plaid::Types::WalletPayeeVerificationCreateResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Check whether the name you have for a payee matches the account holder name at the payee's bank, before you send a payout. Provide the payee's name and either UK account details (account number and sort code) or an IBAN. Plaid runs the check that applies to the account: Confirmation of Payee for UK accounts and Verification of Payee for IBANs.
+
+The check does not create a payout or move any funds. To use the result for a later payout, pass the returned `payee_verification_id` to `/wallet/transaction/execute`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.wallet.create_payee_verification(
+  idempotency_key: "idempotency_key",
+  wallet_id: "wallet_id",
+  counterparty: {
+    name: "name",
+    numbers: {}
+  }
+)
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**idempotency_key:** `String` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**wallet_id:** `String` — The ID of the e-wallet the payout would be sent from
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**counterparty:** `Plaid::Types::WalletPayeeVerificationCreateCounterparty` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Plaid::Wallet::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.wallet.<a href="/lib/plaid/wallet/client.rb">get_payee_verification</a>(request) -> Plaid::Types::WalletPayeeVerificationGetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Fetch a payee verification that was created with `/wallet/payee/verification/create`. This returns the stored check and does not run a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.wallet.get_payee_verification(payee_verification_id: "payee_verification_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**payee_verification_id:** `String` — The ID of the payee verification, as returned by `/wallet/payee/verification/create`
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Plaid::Wallet::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## EwaReport
 <details><summary><code>client.ewa_report.<a href="/lib/plaid/ewa_report/client.rb">get</a>(request) -> Plaid::Types::BetaEwaReportV1GetResponse</code></summary>
 <dl>
@@ -21938,7 +22179,7 @@ client.ewa_report.get(access_token: "access-sandbox-71e02f71-0960-4a27-abd2-5631
 <dl>
 <dd>
 
-The `/beta/cash_advance/income_insights/v1/get` endpoint returns a user's top income streams across all of the user's active Items, ranked by historical net monthly income and capped at three, along with the next payment date and amount of the highest-ranked stream.
+The `/beta/cash_advance/income_insights/v1/get` endpoint returns a user's top income streams across the user's 10 most recently added active Items, ranked by historical net monthly income and capped at three, along with the next payment date and amount of the highest-ranked stream. Only income streams in USD are included.
 
 Only USD income streams are returned. If some, but not all, of the user's Items could not be evaluated, the response is based on the remaining Items.
 </dd>
@@ -22033,7 +22274,7 @@ client.issues.get_v1(issue_id: "issue_id")
 <dl>
 <dd>
 
-**issue_id:** `String` — The KI- or INC-prefixed identifier of the issue to retrieve.
+**issue_id:** `String` — The KI-prefixed identifier of the known issue to retrieve.
     
 </dd>
 </dl>
@@ -22115,6 +22356,68 @@ client.issues.list_v1(institution_id: "institution_id")
 </dl>
 </details>
 
+<details><summary><code>client.issues.<a href="/lib/plaid/issues/client.rb">get_incidents_v1</a>(request) -> Plaid::Types::BetaIncidentsV1GetResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Retrieve a customer-visible institution incident by its public identifier. Returns `INVALID_REQUEST` with error code `NOT_FOUND` if the incident does not exist or is not customer-visible.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```ruby
+client.issues.get_incidents_v1(incident_id: "incident_id")
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**incident_id:** `String` — The stable public identifier of the incident to retrieve.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request_options:** `Plaid::Issues::RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.issues.<a href="/lib/plaid/issues/client.rb">match_v1</a>(request) -> Plaid::Types::BetaIssuesV1MatchResponse</code></summary>
 <dl>
 <dd>
@@ -22127,7 +22430,7 @@ client.issues.list_v1(institution_id: "institution_id")
 <dl>
 <dd>
 
-Match a Plaid identifier to institution issues that affect it.
+Match a Plaid identifier to institution issues, incidents, announcements, and planned maintenance that affect it.
 </dd>
 </dl>
 </dd>
@@ -22233,7 +22536,7 @@ client.issues.subscribe_v1(
 <dl>
 <dd>
 
-**issue_id:** `String` — The KI- or INC-prefixed identifier of the issue to subscribe to.
+**issue_id:** `String` — The KI-prefixed identifier of the known issue to subscribe to. Subscriptions to incidents are not currently supported.
     
 </dd>
 </dl>
@@ -22303,7 +22606,7 @@ client.issues.unsubscribe_v1(issue_id: "issue_id")
 <dl>
 <dd>
 
-**issue_id:** `String` — The customer-visible KI- or INC-prefixed identifier of the issue to unsubscribe from.
+**issue_id:** `String` — The customer-visible KI-prefixed identifier of the known issue to unsubscribe from. Subscriptions to incidents are not currently supported.
     
 </dd>
 </dl>
@@ -22801,7 +23104,7 @@ client.partner.create_customer(
 <dl>
 <dd>
 
-**is_diligence_attested:** `Internal::Types::Boolean` — Denotes whether or not the partner has completed attestation of diligence for the end customer to be created.
+**is_diligence_attested:** `Internal::Types::Boolean` — Must be `true`. Confirms that the partner has completed diligence on the end customer to be created.
     
 </dd>
 </dl>
@@ -22809,7 +23112,7 @@ client.partner.create_customer(
 <dl>
 <dd>
 
-**products:** `Internal::Types::Array[Plaid::Types::Products]` — The products to be enabled for the end customer. If empty or `null`, this field will default to the products enabled for the reseller at the time this endpoint is called.
+**products:** `Internal::Types::Array[Plaid::Types::Products]` — The products to be enabled for the end customer. If empty or `null`, defaults to the products enabled for the reseller in the end customer's country, excluding Transfer.
     
 </dd>
 </dl>
@@ -22893,7 +23196,7 @@ Important: Data Transparency Messaging (DTM) use cases will not be copied to the
 <dl>
 <dd>
 
-**is_bank_addendum_completed:** `Internal::Types::Boolean` — Denotes whether the partner has forwarded the Plaid bank addendum to the end customer.
+**is_bank_addendum_completed:** `Internal::Types::Boolean` — Must be `true`. Confirms that the partner has forwarded the Plaid bank addendum to the end customer.
     
 </dd>
 </dl>
@@ -24931,7 +25234,7 @@ client.identity.verification.create(
 <dl>
 <dd>
 
-**client_user_id:** `String` 
+**client_user_id:** `String` — A unique ID that identifies the end user in your system. Either a `user_id` or the `client_user_id` must be provided. This ID can also be used to associate user-specific data from other Plaid products. Financial Account Matching requires this field and the `/link/token/create` `client_user_id` to be consistent. Personally identifiable information, such as an email address or phone number, should not be used in the `client_user_id`.
     
 </dd>
 </dl>
@@ -25916,7 +26219,15 @@ client.servicing.subscription.create(
 <dl>
 <dd>
 
-**products:** `Internal::Types::Array[Plaid::Types::CraSubscriptionProductConfig]` — The products included in this subscription.
+**products:** `Internal::Types::Array[Plaid::Types::CraReportProduct]` — The products included in this subscription. `options` are not supported for `cra_base_report` on servicing subscriptions.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**days_requested:** `Integer` — The number of days of history to include in each report the subscription generates. Defaults to 184. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Only supported for subscriptions with a `cadence`; must be null or omitted otherwise.
     
 </dd>
 </dl>
@@ -26180,7 +26491,15 @@ client.servicing.subscription.update(subscription_id: "subscription_id")
 <dl>
 <dd>
 
-**products:** `Internal::Types::Array[Plaid::Types::CraSubscriptionProductConfig]` — The products included in this subscription. If provided, this replaces the subscription's entire product list.
+**products:** `Internal::Types::Array[Plaid::Types::CraReportProduct]` — The products included in this subscription. If provided, this replaces the subscription's entire product list. `options` are not supported for `cra_base_report` on servicing subscriptions.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**days_requested:** `Integer` — The number of days of history to include in each report the subscription generates. Maximum is 731. If a value lower than 180 is provided, a minimum of 180 days of history will be requested. Resetting it restores the default of 184. Only supported for subscriptions with a `cadence`; must be null or omitted otherwise.
     
 </dd>
 </dl>
@@ -26410,7 +26729,7 @@ client.transfer.recurring.create(
 <dl>
 <dd>
 
-**description:** `String` — The description of the recurring transfer.
+**description:** `String` — The description of the recurring transfer. Maximum of 15 characters.
     
 </dd>
 </dl>
@@ -27576,7 +27895,7 @@ client.transfer.ledger.withdraw(
 
 The network or rails used for the withdrawal: `ach` for Standard ACH or `same-day-ach` for Same Day ACH. The limit for a single Standard ACH withdrawal is $10,000,000, and the limit for a single Same Day ACH withdrawal is $1,000,000; withdrawals above the limit for their network will fail.
 
-The Same Day ACH cutoff is 3:00 PM Eastern Time and the Standard ACH cutoff is 8:30 PM Eastern Time. If a `same-day-ach` withdrawal is submitted on a banking day after the Same Day ACH cutoff and before the Standard ACH cutoff, it may be downgraded to Standard ACH. Withdrawals submitted after the Standard ACH cutoff, or on a weekend or bank holiday, stay Same Day ACH and are submitted in the first Same Day ACH window of the next banking day. See [ACH processing windows](https://plaid.com/docs/transfer/creating-transfers/#ach-processing-windows).
+The Same Day ACH cutoff is 3:00 PM Eastern Time and the Standard ACH cutoff is 8:30 PM Eastern Time. If a `same-day-ach` withdrawal is submitted on a banking day after the Same Day ACH cutoff and before the Standard ACH cutoff, it is downgraded to Standard ACH. Withdrawals submitted after the Standard ACH cutoff, or on a weekend or bank holiday, stay Same Day ACH and are submitted in the first Same Day ACH window of the next banking day. See [ACH processing windows](https://plaid.com/docs/transfer/creating-transfers/#ach-processing-windows).
     
 </dd>
 </dl>
@@ -29734,7 +30053,7 @@ This endpoint returns user permissioned account data, including identity and Ite
 <dd>
 
 ```ruby
-client.user.account.get_session(public_token: "public_token")
+client.user.account.get_session
 ```
 </dd>
 </dl>
@@ -29749,7 +30068,7 @@ client.user.account.get_session(public_token: "public_token")
 <dl>
 <dd>
 
-**public_token:** `String` — The public token generated by the end user Layer session.
+**public_token:** `String` — The public token generated by the end user Layer session. Required.
     
 </dd>
 </dl>

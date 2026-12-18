@@ -21,7 +21,6 @@ class CraReportWireTest < WireMockTestCase
       products: [],
       scope: "PLAID_NETWORK",
       decision_stage: "PREQUALIFICATION",
-      consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
       request_options: {
         additional_headers: {
           "X-Test-Id" => "cra_report.create.0"
@@ -47,7 +46,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.1"
@@ -76,7 +74,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.2"
@@ -105,7 +102,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.3"
@@ -134,7 +130,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.4"
@@ -163,7 +158,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.5"
@@ -192,7 +186,6 @@ class CraReportWireTest < WireMockTestCase
         products: [],
         scope: "PLAID_NETWORK",
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.create.6"
@@ -219,7 +212,6 @@ class CraReportWireTest < WireMockTestCase
       user_id: "user_id",
       products: [],
       decision_stage: "PREQUALIFICATION",
-      consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
       request_options: {
         additional_headers: {
           "X-Test-Id" => "cra_report.get.0"
@@ -243,7 +235,6 @@ class CraReportWireTest < WireMockTestCase
       user_id: "user_id",
       products: [],
       decision_stage: "PREQUALIFICATION",
-      consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
       request_options: {
         additional_headers: {
           "X-Test-Id" => "cra_report.get.1"
@@ -285,7 +276,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.2"
@@ -313,7 +303,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.3"
@@ -341,7 +330,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.4"
@@ -369,7 +357,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.5"
@@ -397,7 +384,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.6"
@@ -425,7 +411,6 @@ class CraReportWireTest < WireMockTestCase
         user_id: "user_id",
         products: [],
         decision_stage: "PREQUALIFICATION",
-        consumer_report_permissible_purpose: "ACCOUNT_REVIEW_CREDIT",
         request_options: {
           additional_headers: {
             "X-Test-Id" => "cra_report.get.7"

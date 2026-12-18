@@ -11,9 +11,15 @@ module Plaid
 
       field :error_code, -> { String }, optional: false, nullable: false
 
+      field :error_code_reason, -> { String }, optional: true, nullable: true
+
       field :error_message, -> { String }, optional: false, nullable: false
 
       field :display_message, -> { String }, optional: false, nullable: true
+
+      field :documentation_url, -> { String }, optional: true, nullable: false
+
+      field :suggested_action, -> { String }, optional: true, nullable: true
 
       field :item_id, -> { String }, optional: false, nullable: false
     end

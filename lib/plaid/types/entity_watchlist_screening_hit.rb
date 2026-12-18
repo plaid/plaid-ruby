@@ -4,7 +4,7 @@ require_relative "../../plaid"
 
 module Plaid
   module Types
-    # Data from a government watchlist that has been attached to the screening.
+    # Data from a government watchlist or adverse media coverage that has been attached to the screening.
     class EntityWatchlistScreeningHit < Internal::Types::Model
       field :id, -> { String }, optional: false, nullable: false
 
@@ -27,6 +27,8 @@ module Plaid
       field :analysis, -> { Plaid::Types::EntityScreeningHitAnalysis }, optional: true, nullable: false
 
       field :data, -> { Plaid::Types::EntityScreeningHitData }, optional: true, nullable: false
+
+      field :adverse_media, -> { Plaid::Types::ScreeningHitAdverseMedia }, optional: true, nullable: true
     end
   end
 end

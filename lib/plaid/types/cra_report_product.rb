@@ -34,6 +34,8 @@ module Plaid
       member -> { Plaid::Types::CraReportCreateLendScoreCompleteBundleProductConfig }, key: "CRA_LEND_SCORE_COMPLETE"
 
       member -> { Plaid::Types::CraReportCreateIncomeCompleteBundleProductConfig }, key: "CRA_INCOME_COMPLETE"
+
+      member -> { Plaid::Types::CraReportCreateHomeLendingInsightsProductConfig }, key: "CRA_HOME_LENDING_INSIGHTS"
     end
   end
 end

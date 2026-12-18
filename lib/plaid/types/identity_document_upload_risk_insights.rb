@@ -9,7 +9,7 @@ module Plaid
     class IdentityDocumentUploadRiskInsights < Internal::Types::Model
       field :risk_summary, -> { Plaid::Types::IdentityDocumentUploadRiskSummary }, optional: true, nullable: false
 
-      field :risk_signals, -> { Internal::Types::Array[Plaid::Types::IdentityDocumentUploadRiskSignal] }, optional: true, nullable: false
+      field :risk_signals, -> { Internal::Types::Array[Plaid::Types::IdentityDocumentUploadRiskSignal] }, optional: false, nullable: true
     end
   end
 end

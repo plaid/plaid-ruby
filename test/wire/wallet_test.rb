@@ -1234,4 +1234,381 @@ class WalletWireTest < WireMockTestCase
       expected: 1
     )
   end
+
+  def test_wallet_create_payee_verification_with_wiremock
+    test_id = "wallet.create_payee_verification.0"
+
+    @client.wallet.create_payee_verification(
+      idempotency_key: "idempotency_key",
+      wallet_id: "wallet_id",
+      counterparty: {
+        name: "name",
+        numbers: {}
+      },
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "wallet.create_payee_verification.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_bad_request_error_with_wiremock
+    test_id = "wallet.create_payee_verification.1"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_unauthorized_error_with_wiremock
+    test_id = "wallet.create_payee_verification.2"
+
+    error = assert_raises(Plaid::Errors::UnauthorizedError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_too_many_requests_error_with_wiremock
+    test_id = "wallet.create_payee_verification.3"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_internal_server_error_with_wiremock
+    test_id = "wallet.create_payee_verification.4"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_client_request_error_with_wiremock
+    test_id = "wallet.create_payee_verification.5"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_create_payee_verification_throws_server_error_with_wiremock
+    test_id = "wallet.create_payee_verification.6"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.wallet.create_payee_verification(
+        idempotency_key: "x",
+        wallet_id: "x",
+        counterparty: {
+          name: "x",
+          numbers: {}
+        },
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.create_payee_verification.6"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/create",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_with_wiremock
+    test_id = "wallet.get_payee_verification.0"
+
+    @client.wallet.get_payee_verification(
+      payee_verification_id: "payee_verification_id",
+      request_options: {
+        additional_headers: {
+          "X-Test-Id" => "wallet.get_payee_verification.0"
+        }
+      }
+    )
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_bad_request_error_with_wiremock
+    test_id = "wallet.get_payee_verification.1"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.1"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_unauthorized_error_with_wiremock
+    test_id = "wallet.get_payee_verification.2"
+
+    error = assert_raises(Plaid::Errors::UnauthorizedError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.2"
+          }
+        }
+      )
+    end
+
+    assert_equal 401, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_too_many_requests_error_with_wiremock
+    test_id = "wallet.get_payee_verification.3"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.3"
+          }
+        }
+      )
+    end
+
+    assert_equal 429, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_internal_server_error_with_wiremock
+    test_id = "wallet.get_payee_verification.4"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.4"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_client_request_error_with_wiremock
+    test_id = "wallet.get_payee_verification.5"
+
+    error = assert_raises(Plaid::Errors::ClientError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.5"
+          }
+        }
+      )
+    end
+
+    assert_equal 400, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
+
+  def test_wallet_get_payee_verification_throws_server_error_with_wiremock
+    test_id = "wallet.get_payee_verification.6"
+
+    error = assert_raises(Plaid::Errors::ServerError) do
+      @client.wallet.get_payee_verification(
+        payee_verification_id: "x",
+        request_options: {
+          additional_headers: {
+            "X-Test-Id" => "wallet.get_payee_verification.6"
+          }
+        }
+      )
+    end
+
+    assert_equal 500, error.code
+
+    verify_request_count(
+      test_id: test_id,
+      method: "POST",
+      url_path: "/wallet/payee/verification/get",
+      query_params: nil,
+      expected: 1
+    )
+  end
 end

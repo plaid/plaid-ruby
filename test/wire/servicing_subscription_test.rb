@@ -372,7 +372,7 @@ class ServicingSubscriptionWireTest < WireMockTestCase
   def test_servicing_subscription_get_with_wiremock
     test_id = "servicing.subscription.get.0"
 
-    @client.servicing.subscription.get(
+    result = @client.servicing.subscription.get(
       subscription_id: "subscription_id",
       request_options: {
         additional_headers: {
@@ -387,6 +387,13 @@ class ServicingSubscriptionWireTest < WireMockTestCase
       url_path: "/cra/servicing/subscription/get",
       query_params: nil,
       expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/subscription/days_requested" => 1
+      }
     )
   end
 
@@ -543,7 +550,7 @@ class ServicingSubscriptionWireTest < WireMockTestCase
   def test_servicing_subscription_list_with_wiremock
     test_id = "servicing.subscription.list.0"
 
-    @client.servicing.subscription.list(
+    result = @client.servicing.subscription.list(
       user_id: "user_id",
       request_options: {
         additional_headers: {
@@ -558,6 +565,13 @@ class ServicingSubscriptionWireTest < WireMockTestCase
       url_path: "/cra/servicing/subscription/list",
       query_params: nil,
       expected: 1
+    )
+
+    verify_response_numbers(
+      actual: result,
+      expected: {
+        "/subscriptions/0/days_requested" => 1
+      }
     )
   end
 

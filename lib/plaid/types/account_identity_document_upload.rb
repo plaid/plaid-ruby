@@ -36,7 +36,7 @@ module Plaid
 
       field :owners, -> { Internal::Types::Array[Plaid::Types::Owner] }, optional: false, nullable: false
 
-      field :documents, -> { Internal::Types::Array[Plaid::Types::IdentityDocumentUpload] }, optional: true, nullable: true
+      field :documents, -> { Internal::Types::Array[Plaid::Types::IdentityDocumentUpload] }, optional: false, nullable: true
     end
   end
 end

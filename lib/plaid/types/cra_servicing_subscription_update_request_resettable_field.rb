@@ -8,6 +8,7 @@ module Plaid
       extend Plaid::Internal::Types::Enum
 
       WEBHOOK = "webhook"
+      DAYS_REQUESTED = "days_requested"
     end
   end
 end

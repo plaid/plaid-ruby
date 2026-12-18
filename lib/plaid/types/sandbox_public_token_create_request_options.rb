@@ -17,6 +17,8 @@ module Plaid
       field :statements, -> { Plaid::Types::SandboxPublicTokenCreateRequestOptionsStatements }, optional: true, nullable: true
 
       field :income_verification, -> { Plaid::Types::SandboxPublicTokenCreateRequestOptionsIncomeVerification }, optional: true, nullable: false
+
+      field :additional_consented_products, -> { Internal::Types::Array[Plaid::Types::Products] }, optional: true, nullable: false
     end
   end
 end
