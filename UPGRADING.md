@@ -8,7 +8,7 @@ See the [CHANGELOG](CHANGELOG.md) for what needs to be updated.
 
 ## Upgrading from 3.x.x to 4.0.0
 
-Version 4.0.0 supports [Plaid's new API](https://blog.plaid.com/improving-our-api/).  Use the [transition guide](https://plaid.com/docs/link/transition-guide) to update your integration.
+Version 4.0.0 supports [Plaid's new API](https://blog.plaid.com/improving-our-api/).
 
 ## Upgrading from 2.x.x to 3.0.0
 
