@@ -112,7 +112,7 @@ end
 
 Dates and datetimes in requests, which are represented as strings in the API and previous versions of the client library, are represented in this version of the Ruby client library as Ruby `Date` or `DateTime` objects.
 
-Time zone information is required for request fields that accept datetimes. Failing to include time zone information (or passing in a string, instead of a `Date` or `DateTime` object) will result in an error. See the following examples for guidance on `Date` and `DateTime` usage.
+Time zone information is required for request fields that accept datetimes. Failing to include time zone information will result in an error. See the following examples for guidance on `Date` and `DateTime` usage.
 
 If the API reference documentation for a field specifies `format: date`, any of the following are acceptable:
 
@@ -304,7 +304,7 @@ and any attempt to access an unknown key will cause `NoMethodError` exception.
 
 ### 14.0.0 or later to latest
 
-Migrating from a version released on or after August 2021 to a recent version should involve very minor integration changes. Many customers will not need to make changes to their integrations at all. To see a list of all potentially-breaking changes since your current version, see the [client library changelog](https://github.com/plaid/plaid-ruby/blob/master/CHANGELOG.md) and search for "Breaking changes in this version". Breaking changes are annotated at the top of each major version header.
+Migrating from a version released on or after August 2021 to a recent version should involve very minor integration changes. Many customers will not need to make changes to their integrations at all. To see a list of all potentially-breaking changes since your current version, see the [client library changelog](https://github.com/plaid/plaid-ruby/blob/master/CHANGELOG.md) and search for "Breaking".
 
 ### Pre-14.0.0 to latest
 
@@ -365,7 +365,7 @@ From:
 
 ```ruby
 begin
-  client.auth.get(auth_get_request)
+  client.auth.get(access_token)
 rescue Plaid::PlaidAPIError => e
   raise e if e.error_code != 'PRODUCT_NOT_READY'
   sleep 1
@@ -379,7 +379,8 @@ begin
   client.auth_get(auth_get_request)
 rescue Plaid::Legacy::ApiError => e
   json_response = JSON.parse(e.response_body)
-  if json_response["error_code"] != "PRODUCT_NOT_READY"
+  raise e if json_response["error_code"] != "PRODUCT_NOT_READY"
+  sleep 1
 end
 ```
 
